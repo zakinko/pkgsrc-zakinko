@@ -42,7 +42,18 @@ cat >> /etc/mk.conf <<MK
 WRKOBJDIR=	$REAL/obj
 MAKE_JOBS=	$(sysctl -n hw.ncpu)
 ALLOW_VULNERABLE_PACKAGES=	yes
+PKG_JVM_DEFAULT=	openjdk21
 MK
+
+stage "X11 のセットを入れる"
+# 公式の openjdk21 は X11 を引いて組まれていて、/usr/X11R7 の libX11 などが
+# 無いと入らない。vmactions のイメージには X11 のセットが無い。
+if [ ! -e /usr/X11R7/lib/libX11.so ]; then
+	REL=$(uname -r | cut -d_ -f1)
+	ftp -o "$REAL/xbase.tar.xz" "http://cdn.netbsd.org/pub/NetBSD/NetBSD-$REL/$(uname -m)/binary/sets/xbase.tar.xz"
+	tar -xJpf "$REAL/xbase.tar.xz" -C /
+	rm -f "$REAL/xbase.tar.xz"
+fi
 
 stage "依存をバイナリで入れる"
 command -v pkgin > /dev/null 2>&1 || {
