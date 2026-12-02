@@ -5,7 +5,7 @@
 # without this.  In pkgsrc bazel is a TOOL_DEPENDS of the mozc packages and
 # nothing else -- no package pulls it in through buildlink3.mk.
 
-DISTNAME=	bazel-9.2.0-dist
+DISTNAME=	bazel-9.3.3-dist
 PKGNAME=	${DISTNAME:S/-dist//}
 CATEGORIES=	devel
 MASTER_SITES=	${MASTER_SITE_GITHUB:=bazelbuild/}
@@ -86,8 +86,8 @@ USE_JAVA=		yes
 USE_JAVA2=		21
 # No PKG_JVMS_ACCEPTED here on purpose: any JDK from 21 on will do.  The
 # bootstrap did need 21 or 22, because javac 23 stopped running annotation
-# processors found on the classpath, but patch-scripts_bootstrap_compile.sh
-# asks for them and the build no longer cares which JDK it gets.
+# processors found on the classpath, but scripts/bootstrap/compile.sh
+# asks for them since 9.3.0 and the build no longer cares which JDK it gets.
 
 # rules_go fetches a Go SDK to match go.mod, and no Go SDK is distributed
 # for NetBSD.  The patches make it use the host Go instead, so that is
@@ -189,8 +189,8 @@ MAKE_ENV+=	TMPDIR=${WRKDIR}/bazel_tmp
 BAZEL_JAVAC_OPTS=	-J-Xmx1g -J-Xms128m
 MAKE_ENV+=		BAZEL_JAVAC_OPTS=${BAZEL_JAVAC_OPTS:Q}
 
-# patch-scripts_bootstrap_compile.sh puts -proc:full on the javac that builds
-# the bootstrap bazel.  That is not the only javac in the build.  Once the
+# scripts/bootstrap/compile.sh puts -proc:full on the javac that builds the
+# bootstrap bazel.  That is not the only javac in the build.  Once the
 # bootstrap bazel runs, tools/build_rules/java_rules_skylark.bzl builds the
 # VanillaJavaBuilder with a genrule that calls the JDK's javac directly:
 #
