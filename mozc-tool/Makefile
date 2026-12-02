@@ -9,7 +9,7 @@ DEPENDS+=	mozc-server-${PKGVERSION_NOREV}{,nb*}:../../zakinko/mozc-server
 # gui.gyp defines mozc_tool outside any conditional, so under GYP it builds
 # once Qt can be found (patch-gui_qt__libraries.gypi and
 # patch-gui_qt__tool__dir.gypi).  That is where it differs from mozc-renderer.
-# 3.34 has no GYP of its own, but post-extract in Makefile.common brings the
+# 3.35 has no GYP of its own, but post-extract in Makefile.common brings the
 # scaffolding across from 3.33.6089.
 
 # Qt6 QtGui reaches GL/gl.h through qopengl.h.  Without MesaLib among the

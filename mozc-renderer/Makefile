@@ -11,7 +11,7 @@ DEPENDS+=	mozc-server-${PKGVERSION_NOREV}{,nb*}:../../zakinko/mozc-server
 # OS=="win" and OS=="mac" conditionals.  The sources are all there under
 # renderer/qt/ and renderer/qt/BUILD.bazel builds them, so what is missing is
 # the target definition, not the code; patch-renderer_renderer.gyp adds it.
-# 3.34 has no GYP of its own, but post-extract in Makefile.common brings the
+# 3.35 has no GYP of its own, but post-extract in Makefile.common brings the
 # scaffolding across from 3.33.6089.
 
 # Qt6 QtGui reaches GL/gl.h through qopengl.h.  Without MesaLib among the

@@ -1,6 +1,12 @@
 $NetBSD$
 
-Put NetBSD on the same branch as Linux.  xdg-open lives under pkgsrc.
+Put the other Unix systems on the same branch as Linux.  xdg-open lives
+under pkgsrc.
+
+Linux and macOS have their own branches; every other Unix -- the BSDs,
+Solaris, HP-UX, Cygwin -- is told apart by __unix__ or __unix, which macOS
+does not define.  Android also defines __unix__, but it already takes the
+__linux__ branch wherever it is not excluded.
 
 --- base/process.cc.orig
 +++ base/process.cc
@@ -9,7 +15,7 @@ Put NetBSD on the same branch as Linux.  xdg-open lives under pkgsrc.
  #endif  // _WIN32
  
 -#ifdef __linux__
-+#if defined(__linux__) || defined(__NetBSD__) || defined(__FreeBSD__)
++#if defined(__linux__) || defined(__unix__) || defined(__unix)
  
  #ifndef MOZC_BROWSER_COMMAND
    // xdg-open which uses kfmclient or gnome-open internally works both on KDE
@@ -24,7 +30,7 @@ Put NetBSD on the same branch as Linux.  xdg-open lives under pkgsrc.
  #endif  // __APPLE__
  
 -#ifdef __linux__
-+#if defined(__linux__) || defined(__NetBSD__) || defined(__FreeBSD__)
++#if defined(__linux__) || defined(__unix__) || defined(__unix)
    // Do not call posix_spawn() for obviously bad path.
    if (!S_ISREG(statbuf.st_mode)) {
      LOG(ERROR) << "Not a regular file: " << path;
@@ -33,7 +39,7 @@ Put NetBSD on the same branch as Linux.  xdg-open lives under pkgsrc.
  #endif  // _WIN32
  
 -#if defined(__linux__) && !defined(__ANDROID__)
-+#if (defined(__linux__) || defined(__NetBSD__) || defined(__FreeBSD__)) && \
++#if (defined(__linux__) || defined(__unix__) || defined(__unix)) && \
 +    !defined(__ANDROID__)
    constexpr char kMozcTool[] = "mozc_tool";
    const std::string arg =

@@ -1,43 +1,39 @@
 $NetBSD$
 
-Add NetBSD and FreeBSD to the list of platforms.
+Give the Unix systems other than Linux and macOS a platform of their own,
+kUnix, rather than listing them one by one.  The BSDs, Solaris, HP-UX and
+Cygwin all land there; Cygwin defines __unix__ and not _WIN32.
 
 --- base/port.h.orig
 +++ base/port.h
-@@ -47,6 +47,8 @@
+@@ -47,6 +47,7 @@
    kIos,       // iOS Devices or Simulator
    kWasm,      // WebAssembly
    kChromeos,  // ChromeOS
-+  kNetBSD,    // NetBSD
-+  kFreeBSD,   // FreeBSD
++  kUnix,      // Other Unix: the BSDs, Solaris, HP-UX, Cygwin
  };
  
  // kTargetPlatform is the current build target platform.
-@@ -58,7 +60,11 @@
- #else                                        // OS_CHROMEOS
- inline constexpr PlatformType kTargetPlatform = PlatformType::kLinux;
- #endif                                       // !OS_CHROMEOS
--#elif defined(_WIN32)                        // __linux__
-+#elif defined(__NetBSD__)                    // __linux__
-+inline constexpr PlatformType kTargetPlatform = PlatformType::kNetBSD;
-+#elif defined(__FreeBSD__)                   // __NetBSD__
-+inline constexpr PlatformType kTargetPlatform = PlatformType::kFreeBSD;
-+#elif defined(_WIN32)                        // __NetBSD__
- inline constexpr PlatformType kTargetPlatform = PlatformType::kWindows;
- #elif defined(__APPLE__)                     // _WIN32
- #if TARGET_OS_OSX
-@@ -129,6 +135,16 @@
+@@ -70,7 +71,10 @@
+ #endif                   // !TARGET_OS_IPHONE
+ #elif defined(__wasm__)  // __APPLE__
+ inline constexpr PlatformType kTargetPlatform = PlatformType::kWasm;
+-#else                    // __wasm__
++#elif defined(__unix__) || defined(__unix)  // __wasm__
++// Cygwin defines __unix__ and not _WIN32, so it lands here too.
++inline constexpr PlatformType kTargetPlatform = PlatformType::kUnix;
++#else                                        // __unix__ || __unix
+ #error "Unsupported target platform."
+ #endif  // !__wasm__
+ 
+@@ -129,6 +133,12 @@
    return internal::kTargetPlatform == internal::PlatformType::kLinux;
  }
  
-+// The build target is NetBSD.
-+constexpr bool IsNetBSD() {
-+  return internal::kTargetPlatform == internal::PlatformType::kNetBSD;
-+}
-+
-+// The build target is FreeBSD.
-+constexpr bool IsFreeBSD() {
-+  return internal::kTargetPlatform == internal::PlatformType::kFreeBSD;
++// The build target is a Unix other than Linux and macOS: the BSDs, Solaris,
++// HP-UX and Cygwin.
++constexpr bool IsUnix() {
++  return internal::kTargetPlatform == internal::PlatformType::kUnix;
 +}
 +
  // The build target is Android.

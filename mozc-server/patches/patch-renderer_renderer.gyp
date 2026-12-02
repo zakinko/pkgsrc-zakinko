@@ -19,7 +19,7 @@ including base/protobuf_util.h in 3.34.
      },
    ],
    'conditions': [
-+    ['use_qt=="YES" and (target_platform=="Linux" or target_platform=="NetBSD")', {
++    ['use_qt=="YES" and (target_platform=="Linux" or target_platform=="Unix")', {
 +      'targets': [
 +        {
 +          'target_name': 'gen_qt_renderer_files',

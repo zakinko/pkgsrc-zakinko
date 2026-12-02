@@ -1,29 +1,29 @@
 $NetBSD$
 
-Add NetBSD to the target_platform and OS conditions.
+Give the Unix systems other than Linux and macOS the flags Linux gets:
+-fPIC, -fno-exceptions and -pthread.  Without this they get none of them.
 
 --- gyp/common.gypi.orig
 +++ gyp/common.gypi
-@@ -74,6 +74,14 @@
+@@ -74,6 +74,13 @@
        '-fstack-protector',
        '--param=ssp-buffer-size=4',
      ],
-+    # netbsd_cflags will be used for NetBSD.
-+    'netbsd_cflags': [
++    # unix_cflags will be used on the Unix systems other than Linux and macOS.
++    'unix_cflags': [
 +      '<@(gcc_cflags)',
 +      '-fPIC',
-+      '-D_NETBSD_SOURCE',
 +      '-fno-exceptions',
 +      '<!(echo $CFLAGS)',
 +    ],
      # mac_cflags will be used in Mac.
      # Xcode 4.5 which we are currently using does not support ssp-buffer-size.
      # TODO(horo): When we can use Xcode 4.6 which supports ssp-buffer-size,
-@@ -103,6 +111,12 @@
+@@ -103,6 +110,12 @@
          'compiler_target': 'gcc',
          'compiler_host': 'gcc',
        }],
-+      ['target_platform=="NetBSD"', {
++      ['target_platform=="Unix"', {
 +        'compiler_target': 'gcc',
 +        'compiler_target_version_int': 409,  # GCC 4.9 or higher
 +        'compiler_host': 'gcc',
@@ -32,10 +32,13 @@ Add NetBSD to the target_platform and OS conditions.
      ],
    },
    'target_defaults': {
-@@ -213,6 +227,21 @@
-         'cflags': [
-           '<@(linux_cflags)',
-           '<@(warning_cflags)',
+@@ -222,6 +235,28 @@
+           '-Wno-deprecated',
+         ],
+       }],
++      ['OS!="linux" and OS!="mac" and OS!="win"', {
++        'cflags': [
++          '<@(unix_cflags)',
 +          '-fPIC',
 +          '-fno-exceptions',
 +        ],
@@ -44,23 +47,17 @@ Add NetBSD to the target_platform and OS conditions.
 +          # <unordered_map> and <unordered_set>.
 +          '-Wno-deprecated',
 +        ],
-+      }],
-+      ['OS=="netbsd"', {
-+        'defines': [
-+          'OS_NETBSD',
-+        ],
-+        'cflags': [
-+          '<@(netbsd_cflags)',
-           '-fPIC',
-           '-fno-exceptions',
-         ],
-@@ -221,6 +250,9 @@
-           # <unordered_map> and <unordered_set>.
-           '-Wno-deprecated',
-         ],
 +        'ldflags': [
 +          '-pthread',
 +        ],
-       }],
++        'conditions': [
++          ['OS=="netbsd"', {
++            'defines': [
++              '_NETBSD_SOURCE',
++            ],
++          }],
++        ],
++      }],
        ['OS=="mac"', {
          'make_global_settings': [
+           ['CC', '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang'],

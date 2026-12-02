@@ -9,13 +9,19 @@ gen_pos_cost_map.py out of data/rules/user_pos.def.
 
 Both match what the target of the same name in BUILD.bazel lists.
 
+3.35 moves user_dictionary_importer.cc and user_dictionary_storage.cc to
+client/user_dictionary/, and adds pos_id_map.cc and pos_pattern_matcher.cc,
+which user_pos uses.
+
 --- dictionary/dictionary_base.gyp.orig
 +++ dictionary/dictionary_base.gyp
-@@ -57,14 +57,49 @@
+@@ -57,14 +57,51 @@
        'type': 'static_library',
        'toolsets': ['target', 'host'],
        'sources' : [
 +        '<(gen_out_dir)/pos_cost_map.inc',
++        'pos_id_map.cc',
++        'pos_pattern_matcher.cc',
          'user_pos.cc',
        ],
        'dependencies': [
@@ -61,3 +67,14 @@ Both match what the target of the same name in BUILD.bazel lists.
        'target_name': 'gen_pos_map',
        'type': 'none',
        'toolsets': ['host'],
+@@ -105,8 +142,8 @@
+       'sources': [
+         '<(gen_out_dir)/pos_map.inc',
+         'user_dictionary.cc',
+-        'user_dictionary_importer.cc',
+-        'user_dictionary_storage.cc',
++        '../client/user_dictionary/user_dictionary_importer.cc',
++        '../client/user_dictionary/user_dictionary_storage.cc',
+         'user_dictionary_util.cc',
+       ],
+       'dependencies': [

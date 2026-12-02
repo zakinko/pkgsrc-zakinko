@@ -1,18 +1,21 @@
 $NetBSD$
 
-Add NetBSD to the list of platforms.
+Recognize the Unix systems other than Linux and macOS.
 
 --- build_tools/util.py.orig
 +++ build_tools/util.py
-@@ -103,6 +103,11 @@
+@@ -101,6 +101,14 @@
+       real_path,
+   )
    return abs_path
- 
- 
-+def IsNetBSD():
-+  """Returns true if the platform is NetBSD."""
-+  return os.name == 'posix' and os.uname()[0] == 'NetBSD'
 +
 +
++def IsOtherUnix():
++  """Returns true on a Unix other than Linux and macOS.
++
++  The BSDs, Solaris, HP-UX and Cygwin, among others.
++  """
++  return os.name == 'posix' and os.uname()[0] not in ('Linux', 'Darwin')
+ 
+ 
  def GetNumberOfProcessors():
-   """Returns the number of CPU cores available.
- 

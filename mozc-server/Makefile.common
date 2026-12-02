@@ -5,20 +5,20 @@
 # used by zakinko/mozc-server/Makefile
 # used by zakinko/mozc-tool/Makefile
 
-# 3.34.6239 carries no GYP at all: no src/build_mozc.py, no src/gyp/, not one
+# 3.35.6354 carries no GYP at all: no src/build_mozc.py, no src/gyp/, not one
 # .gyp or .gypi file.  Bazel is the only way upstream builds it now.  GYP went
-# away in 3.33.6133, not in 3.34, so 3.33.6089 is the last tag that still has
-# it.
+# away in 3.33.6133, so 3.33.6089 is the last tag that still has it.
 #
-# Bazel does not build on 32-bit platforms, so GYP is what gets mozc to i386.
-# A second tarball of 3.33.6089 is fetched and only the GYP scaffolding from it
-# is laid over the 3.34.6239 tree.
+# Bazel needs a JDK and 64 bits, and zakinko/bazel builds only on NetBSD, so
+# GYP is what gets mozc everywhere else.  A second tarball of 3.33.6089 is
+# fetched and only the GYP scaffolding from it is laid over the 3.35.6354
+# tree.
 #
-# The two trees are close.  Of the 602 sources GYP names, 6 are gone in 3.34
-# and effectively 2 .cc files are new; the .gyp patches under patches/ are that
-# difference.
+# The two trees are close.  Of the 550 .cc and .mm files GYP names, 15 are
+# gone or moved by 3.35 and 10 .cc files are new; the .gyp patches under
+# patches/ are that difference.
 
-DISTNAME=	mozc-3.34.6239
+DISTNAME=	mozc-3.35.6354
 CATEGORIES=	inputmethod
 # Eight of the distfiles have no version in their name.  Japan Post replaces
 # ken_all.zip and jigyosyo.zip under the same name every month, so unprefixed
@@ -110,8 +110,8 @@ PKG_FAIL_REASON+=	"zakinko/mozc-server/options.mk before this file."
 .endif
 
 .if ${MOZC_BUILDER} == "bazel"
-# The .bazeliskrc in 3.34 asks for Bazel 9.  devel/bazel in pkgsrc is 6.4.0 and
-# cannot satisfy it; zakinko/bazel is 9.2.0 taught to build on NetBSD.
+# The .bazeliskrc asks for Bazel 9.  devel/bazel in pkgsrc is 6.4.0 and cannot
+# satisfy it; zakinko/bazel is Bazel 9 taught to build on NetBSD.
 TOOL_DEPENDS+=	bazel>=9.0:../../zakinko/bazel
 # bzlmod fetches dependencies while the build runs.
 ALLOW_NETWORK_ACCESS=	yes
@@ -134,10 +134,11 @@ SUBST_FILES.prefix+=	base/system_util.cc
 SUBST_VARS.prefix+=	PREFIX
 SUBST_VARS.prefix+=	X11BASE
 
-# Lay the GYP scaffolding from 3.33.6089 over the tree.  Where 3.34 already has
-# a file of the same name, 3.34 wins -- what is wanted here is how it builds,
-# not what it builds.  Several build_tools files are shared and were fixed in
-# 3.34, so the other direction would let the older copies take over.
+# Lay the GYP scaffolding from 3.33.6089 over the tree.  Where the tree already
+# has a file of the same name, the tree wins -- what is wanted here is how it
+# builds, not what it builds.  Several build_tools files are shared and were
+# fixed after 3.33, so the other direction would let the older copies take
+# over.
 #
 # The list goes through a file rather than a pipe because the exit status of
 # ${FIND} is thrown away on the left of |.  An empty tree would walk straight
@@ -163,8 +164,10 @@ OPSYSVARS+=	OSDEST
 OSDEST.Linux=	linux-opt
 OSDEST.NetBSD=	netbsd-opt
 .else
+# build_mozc.py builds every Unix other than Linux and macOS as "Unix"
+# (patch-build__mozc.py).
 OSDEST.Linux=	linux
-OSDEST.NetBSD=	bsd
+OSDEST.*=	unix
 
 MOZC_BUILD_MODE?=	Release
 
