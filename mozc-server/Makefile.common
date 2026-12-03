@@ -20,10 +20,9 @@
 
 DISTNAME=	mozc-3.35.6354
 CATEGORIES=	inputmethod
-# Eight of the distfiles have no version in their name.  Japan Post replaces
-# ken_all.zip and jigyosyo.zip under the same name every month, so unprefixed
-# they would collide in distfiles/ with the next release's copies.  The icon
-# png/svg files are unversioned too.
+# Eight of the distfiles have no version in their name: ken_all.zip,
+# jigyosyo.zip and the icon png/svg files.  Unprefixed they would collide in
+# distfiles/ with the next release's copies.
 DIST_SUBDIR=	${DISTNAME}
 MASTER_SITES=	${MASTER_SITE_GITHUB:=google/}
 GITHUB_PROJECT=	mozc
@@ -73,11 +72,15 @@ SITES.tool.png=	-https://raw.githubusercontent.com/google/material-design-icons/
 MOZC_DISTS+=	tool.svg
 SITES.tool.svg=	-https://raw.githubusercontent.com/google/material-design-icons/4.0.0/src/action/build/materialicons/24px.svg
 
+# Japan Post no longer serves these at the old address, and replaced them every
+# month when it did.  MODULE.bazel fetches copies pinned to a commit; use the
+# same ones.
+MOZC_ZIPCODE_COMMIT=	621d059fbcbfae17bfca15b439692bae934268c3
 MOZC_DISTS+=	ken_all.zip
-SITES.ken_all.zip=	https://www.post.japanpost.jp/zipcode/dl/kogaki/zip/
+SITES.ken_all.zip=	https://github.com/hiroyuki-komatsu/japanpost_zipcode/raw/${MOZC_ZIPCODE_COMMIT}/
 
 MOZC_DISTS+=	jigyosyo.zip
-SITES.jigyosyo.zip=	https://www.post.japanpost.jp/zipcode/dl/jigyosyo/zip/
+SITES.jigyosyo.zip=	https://github.com/hiroyuki-komatsu/japanpost_zipcode/raw/${MOZC_ZIPCODE_COMMIT}/
 
 .for d in ${MOZC_DISTS}
 DISTFILES+=	${d}
