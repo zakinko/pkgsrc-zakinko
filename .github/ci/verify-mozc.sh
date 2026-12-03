@@ -101,6 +101,9 @@ cat "$OUT"
 grep -q '日本語' "$OUT"
 
 stage "外す"
-pkg_delete mozc-elisp mozc-server
+# mozc-elisp は EMACS_PKGNAME_PREFIX が付いて emacs30-mozc-elisp のように
+# 入るので、入っている名前を引いてから外す。
+ELISP=$(pkg_info -e '*mozc-elisp-[0-9]*')
+pkg_delete "$ELISP" mozc-server
 [ ! -e /usr/pkg/libexec/mozc_server ]
 echo "=== 通った ==="
