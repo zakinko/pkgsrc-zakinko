@@ -112,7 +112,9 @@ jobs:
               libssl-dev libudev-dev gawk
             ;;
           dnf)
-            dnf install -y -q gcc gcc-c++ make curl ca-certificates file \
+            # curl は頼まない。RHEL9 系の image は curl-minimal を持っていて、
+            # curl はそれと衝突し、transaction ごと中止される (mule-linux.yml と同じ)。
+            dnf install -y -q gcc gcc-c++ make ca-certificates file \
               perl patch tar gzip xz git diffutils findutils which sudo \
               ncurses-devel zlib-devel openssl-devel gawk
             ;;

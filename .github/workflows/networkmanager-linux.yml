@@ -127,7 +127,9 @@ jobs:
             # _TOOLS.coreutils の一員でもある。Fedora は hostname を coreutils と
             # 別の rpm に分けていて image に入っていないので、無いと上と同じ輪に
             # なる。dce20ee で一度突き止めてある。
-            dnf install -y -q gcc gcc-c++ make curl ca-certificates file \
+            # curl は頼まない。RHEL9 系の image は curl-minimal を持っていて、
+            # curl はそれと衝突し、transaction ごと中止される (mule-linux.yml と同じ)。
+            dnf install -y -q gcc gcc-c++ make ca-certificates file \
               perl-core patch tar gzip xz bzip2 git diffutils findutils which \
               sudo ncurses-devel zlib-devel openssl-devel libb2-devel \
               libarchive-devel gawk hostname
