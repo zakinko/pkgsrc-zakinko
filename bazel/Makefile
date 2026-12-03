@@ -116,10 +116,10 @@ NOT_FOR_PLATFORM+=	${LP32PLATFORMS}
 #
 # lang/go/version.mk happens to set this too, but relying on that would make
 # the build depend on an include that is here for GOROOT.
-# The scripts in the distribution archive start with #!/bin/bash, which the
-# git tree does not (it uses /usr/bin/env bash), and NetBSD has no /bin/bash.
-# Only the ones a build actually runs are listed; the rest are for the test
-# suite.
+# Some scripts in the distribution archive start with #!/bin/bash, and NetBSD
+# has no /bin/bash.  Only the ones a build actually runs are listed; the rest
+# are for the test suite.  src/main/cpp/generate_jvm_module_options.sh was one
+# of them until 9.3.0 changed it to /usr/bin/env bash.
 #
 # REPLACE_BASH cannot be used here.  It hangs off do-configure-pre-hook, and
 # mk/configure/bsd.configure.mk wraps the configure machinery in
@@ -130,12 +130,11 @@ NOT_FOR_PLATFORM+=	${LP32PLATFORMS}
 #	/usr/pkg/bin/bash: src/main/cpp/generate_jvm_module_options.sh:
 #	    /bin/bash: bad interpreter: No such file or directory
 #
-# 5,132 actions in.  Do the replacement at pre-build instead, where the other
+# 5,132 actions into a 9.2.0 build.  Do the replacement at pre-build instead, where the other
 # two SUBST classes here already run.
 SUBST_CLASSES+=		bash
 SUBST_STAGE.bash=	pre-build
 SUBST_MESSAGE.bash=	Pointing the scripts at ${TOOLS_PATH.bash}
-SUBST_FILES.bash+=	src/main/cpp/generate_jvm_module_options.sh
 SUBST_FILES.bash+=	tools/buildstamp/get_workspace_status
 SUBST_FILES.bash+=	scripts/packages/bazel.sh
 SUBST_SED.bash=		-e '1s,/bin/bash,${TOOLS_PATH.bash},'
