@@ -7,6 +7,9 @@ Also fix where the version definition is read from.  3.34 replaced
 data/version/mozc_version_template.bzl with version.bzl.  The contents have
 the same shape, so only the reference changes; no copy is kept here.
 
+GYP takes sys.platform 'cygwin' for Windows and writes rules for cl.exe,
+so ask for the ninja generator with the flavor named.
+
 --- build_mozc.py.orig
 +++ build_mozc.py
 @@ -55,6 +55,7 @@
@@ -81,7 +84,21 @@ the same shape, so only the reference changes; no copy is kept here.
  
    (options, args) = parser.parse_args(args)
  
-@@ -495,7 +501,7 @@
+@@ -454,7 +460,12 @@
+               '--expected=%s' % expected_gyp_module_path])
+ 
+   # Set the generator name.
+-  os.environ['GYP_GENERATORS'] = 'ninja'
++  # GYP takes sys.platform 'cygwin' for Windows and writes rules for cl.exe.
++  # Name the flavor so that Cygwin is built as the Unix it is.
++  if sys.platform == 'cygwin':
++    os.environ['GYP_GENERATORS'] = 'ninja-cygwin'
++  else:
++    os.environ['GYP_GENERATORS'] = 'ninja'
+   # Disable path normalization that breaks arguments like --name=../../path
+   os.environ['GYP_MSVS_DISABLE_PATH_NORMALIZATION'] = '1'
+ 
+@@ -495,7 +506,7 @@
      gyp_options.extend(['-D', 'use_qt=NO'])
    else:
      gyp_options.extend(['-D', 'use_qt=YES'])
@@ -90,7 +107,7 @@ the same shape, so only the reference changes; no copy is kept here.
        if PkgExists('Qt6Core', 'Qt6Gui', 'Qt6Widgets'):
          qt_ver = 6
        elif PkgExists('Qt5Core', 'Qt5Gui', 'Qt5Widgets'):
-@@ -634,7 +640,11 @@
+@@ -634,7 +645,11 @@
  
    for target in targets:
      (_, target_name) = target.split(':')
