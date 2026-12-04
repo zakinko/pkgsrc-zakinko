@@ -87,8 +87,8 @@ jobs:
         with:
           release: '7.9'
           envs: 'PKGS'
-          # libffi は mmap が W|X を ENOTSUP で断ると二重の mapping に移らない。
-          run: TREE_PATCH=.github/ci/tree-patch-libffi.sh sh .github/ci/build-on-bsd.sh
+          # OpenBSD に要る木の直し (pkgconf、libffi など) をまとめて当てる。
+          run: TREE_PATCH=.github/ci/tree-patch-openbsd.sh sh .github/ci/build-on-bsd.sh
 
   dragonfly:
     name: DragonFly amd64
