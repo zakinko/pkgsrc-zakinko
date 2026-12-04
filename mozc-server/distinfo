@@ -126,6 +126,7 @@ SHA1 (patch-storage_louds_bit__vector__based__array.cc) = cdce47538918a1567d2f3e
 SHA1 (patch-storage_louds_louds__trie.cc) = a9b1d8da7469c4cac90588ae18fb7b85175254d0
 SHA1 (patch-storage_louds_simple__succinct__bit__vector__index.cc) = acebe461e5829d90b4b3c9bdae7a665b5816ff80
 SHA1 (patch-storage_lru__storage.cc) = 067342f024dde3d0f553d6484562cbec5a4cc641
+SHA1 (patch-third__party_abseil-cpp_absl_base_config.h) = e662a1b7395517b6208cba760924602e830feff6
 SHA1 (patch-third__party_abseil-cpp_absl_base_internal_sysinfo.cc) = abd3e0b9d469b969ec85d9584b0de6c46ecf71d2
 SHA1 (patch-third__party_abseil-cpp_absl_debugging_internal_vdso__support.cc) = 2383075eb7e7fc7e0bda34ad9fd916d15f35d79a
 SHA1 (patch-third__party_abseil-cpp_absl_time_internal_cctz_src_time__zone__format.cc) = 150a91ab5734bf4af977df5f1e2557a62ecc3fe2
