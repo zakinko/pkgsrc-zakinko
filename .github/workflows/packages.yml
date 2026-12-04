@@ -107,8 +107,8 @@ jobs:
         with:
           release: '6.4.2'
           envs: 'PKGS'
-          # DragonFly の posix_spawn は SETSIGDEF の全集合で EINVAL を返す。
-          run: TREE_PATCH=.github/ci/tree-patch-libuv.sh sh .github/ci/build-on-bsd.sh
+          # DragonFly に要る木の直し (libuv、cmake) をまとめて当てる。
+          run: TREE_PATCH=.github/ci/tree-patch-dragonfly.sh sh .github/ci/build-on-bsd.sh
 
   midnightbsd:
     name: MidnightBSD amd64
