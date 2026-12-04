@@ -12,3 +12,4 @@ echo "=== 探り: libm の置き場"
 ls -l /lib/libm* /usr/lib/libm* /usr/local/lib/libm* 2>&1 || true
 ls -l /usr/lib/libpthread* /usr/lib/librt* 2>&1 || true
 uname -a
+echo "=== 探りなのでここで止める"; exit 1
