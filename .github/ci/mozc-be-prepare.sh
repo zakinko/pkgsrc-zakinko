@@ -20,10 +20,13 @@ cd "$TREE/bootstrap"
 ./bootstrap --unprivileged --prefix="$REAL/pkg" --workdir="$REAL/bw" > "$REAL/bootstrap.log" 2>&1 \
 	|| { tail -50 "$REAL/bootstrap.log"; exit 1; }
 PATH=$REAL/pkg/bin:$REAL/pkg/sbin:$PATH
-# SKIP_DEPENDS は当て物に使う nbpatch (devel/nbpatch) まで飛ばすので、
-# それだけ先に入れる。
-(cd "$TREE/devel/nbpatch" && bmake install WRKOBJDIR="$REAL/obj" > "$REAL/nbpatch.log" 2>&1) \
-	|| { tail -30 "$REAL/nbpatch.log"; exit 1; }
+# SKIP_DEPENDS は道具の依存まで飛ばすので、展開に使う bsdtar
+# (archivers/bsdtar。mozc は EXTRACT_USING=bsdtar) と、当て物に使う
+# nbpatch (devel/nbpatch) を先に入れる。
+for d in archivers/bsdtar devel/nbpatch; do
+	(cd "$TREE/$d" && bmake install WRKOBJDIR="$REAL/obj" > "$REAL/tool.log" 2>&1) \
+		|| { tail -30 "$REAL/tool.log"; exit 1; }
+done
 cd "$TREE/zakinko/mozc-server"
 bmake patch SKIP_DEPENDS=yes WRKOBJDIR="$REAL/obj"
 W=$(bmake show-var VARNAME=WRKSRC SKIP_DEPENDS=yes WRKOBJDIR="$REAL/obj")

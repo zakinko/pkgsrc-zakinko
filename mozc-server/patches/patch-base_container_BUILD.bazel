@@ -1,0 +1,15 @@
+$NetBSD$
+
+Big-endian support.  Depend on //base:bits where a target now uses
+HostToLittle or LittleToHost.
+
+--- base/container/BUILD.bazel.orig
++++ base/container/BUILD.bazel
+@@ -144,6 +144,7 @@
+     srcs = ["serialized_string_array.cc"],
+     hdrs = ["serialized_string_array.h"],
+     deps = [
++        "//base:bits",
+         "//base:file_util",
+         "@com_google_absl//absl/algorithm:container",
+         "@com_google_absl//absl/log",

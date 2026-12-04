@@ -1,0 +1,15 @@
+$NetBSD$
+
+Big-endian support.  Depend on //base:bits where a target now uses
+HostToLittle or LittleToHost.
+
+--- rewriter/BUILD.bazel.orig
++++ rewriter/BUILD.bazel
+@@ -1341,6 +1341,7 @@
+     srcs = ["gen_usage_rewriter_dictionary_main.cc"],
+     visibility = ["//data_manager:__subpackages__"],
+     deps = [
++        "//base:bits",
+         "//base:file_stream",
+         "//base:init_mozc",
+         "//base/container:serialized_string_array",

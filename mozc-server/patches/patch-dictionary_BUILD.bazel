@@ -1,0 +1,15 @@
+$NetBSD$
+
+Big-endian support.  Depend on //base:bits where a target now uses
+HostToLittle or LittleToHost.
+
+--- dictionary/BUILD.bazel.orig
++++ dictionary/BUILD.bazel
+@@ -487,6 +487,7 @@
+     textual_hdrs = [":pos_matcher_impl"],
+     visibility = ["//:__subpackages__"],
+     deps = [
++        "//base:bits",
+         "@com_google_absl//absl/base:core_headers",
+         "@com_google_absl//absl/types:span",
+     ],
