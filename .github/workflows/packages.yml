@@ -225,7 +225,8 @@ jobs:
       # はずで、それは転けたのではなく対象外 -- macOS の名前解決は NSS では
       # なく Open Directory で、モジュールの作りがまるで違う。
       - name: 組んで確かめる
-        run: sudo -E env PKGS="$PKGS" sh .github/ci/build-on-bsd.sh
+        # gyp の ninja の生成器が pkgsrc の libtool を拾う (tree-patch-gyp.sh)。
+        run: sudo -E env PKGS="$PKGS" TREE_PATCH=.github/ci/tree-patch-gyp.sh sh .github/ci/build-on-bsd.sh
       - name: キャッシュを持ち帰れるようにする
         if: always()
         run: sudo chown -R "$(id -u):$(id -g)" .bsdcache 2>/dev/null || true
