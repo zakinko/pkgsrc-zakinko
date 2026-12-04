@@ -1,7 +1,7 @@
 #!/bin/sh
 # devel/pkgconf に unveil の順序の直しを置く。送る diff と同じ物。
 #
-# pkgconf 3.0.7 は cli/main.c で audit log の path を unveil してから
+# pkgconf 3.0.7 から 3.0.11 まで、cli/main.c で audit log の path を unveil してから
 # 開く。unveil は最初の一回で filesystem 全体を閉じるので、その後に
 # 探索路を並べる lstat が全部失敗し、見えない dir は黙って捨てられる
 # (libpkgconf/path.c:84)。pkgsrc は PKG_CONFIG_LOG を常に立てるため、

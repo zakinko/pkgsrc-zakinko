@@ -1,9 +1,9 @@
 --- devel/pkgconf/Makefile.orig
 +++ devel/pkgconf/Makefile
 @@ -1,6 +1,7 @@
- # $NetBSD: Makefile,v 1.43 2026/09/07 05:15:17 adam Exp $
+ # $NetBSD: Makefile,v 1.47 2026/11/15 11:49:41 wiz Exp $
  
- DISTNAME=	pkgconf-3.0.7
+ DISTNAME=	pkgconf-3.0.11
 +PKGREVISION=	1
  CATEGORIES=	devel
  MASTER_SITES=	https://distfiles.dereferenced.org/pkgconf/
@@ -11,11 +11,11 @@
 --- devel/pkgconf/distinfo.orig
 +++ devel/pkgconf/distinfo
 @@ -3,3 +3,5 @@
- BLAKE2s (pkgconf-3.0.7.tar.gz) = 74902624ce7ee0c5f8c282c9927db56c927b6a8ca6a74eb779fbea4c0ef41ab2
- SHA512 (pkgconf-3.0.7.tar.gz) = 5e87e26530e479b48ce1557b80b132e87d527a803617ef51c7585788e58e170bfb6c86972d198f602e60614c396ef6f7aa340af43120c77a2a014b89145468cb
- Size (pkgconf-3.0.7.tar.gz) = 627077 bytes
-+SHA1 (patch-cli_core.c) = 93b694681a62923991c1b16db5bdf17035e0c41f
-+SHA1 (patch-cli_main.c) = a506dfdec519d4213b98919881eb78d482b5190e
+ BLAKE2s (pkgconf-3.0.11.tar.gz) = 13fed29350c35af212a850980c8a734d828cddd0817024717d140b829c6643f1
+ SHA512 (pkgconf-3.0.11.tar.gz) = b6b268e6ebbdedcb52bd1dc9a04519838e352553eead10842955dce97088195f43bab366ea1a2209ba3bc48ba5a49591131768df03401b63219b9842235af101
+ Size (pkgconf-3.0.11.tar.gz) = 628730 bytes
++SHA1 (patch-cli_core.c) = 3519eae357e00c4f021d33e4bd96ca613f28004c
++SHA1 (patch-cli_main.c) = dce3bd28b4309d7ffec672b6998ee78da60b69d1
 --- /dev/null
 +++ devel/pkgconf/patches/patch-cli_core.c
 @@ -0,0 +1,33 @@
@@ -29,7 +29,7 @@
 +patch), and pkgconf_cli_state_reset() then calls fclose(NULL), which is a
 +SIGSEGV rather than a diagnostic.  Keep stderr when it cannot be opened.
 +
-+--- cli/core.c.orig	2026-09-23 05:27:43.000000000 +0000
++--- cli/core.c.orig
 ++++ cli/core.c
 +@@ -1097,8 +1097,18 @@
 + 	if ((state->want_flags & PKG_ERRORS_ON_STDOUT) == PKG_ERRORS_ON_STDOUT)
@@ -68,9 +68,9 @@
 +opened immediately afterwards, and the descriptor stays usable whatever is
 +unveiled later.
 +
-+--- cli/main.c.orig	2026-09-23 05:27:43.000000000 +0000
++--- cli/main.c.orig
 ++++ cli/main.c
-+@@ -513,12 +513,15 @@
++@@ -515,12 +515,15 @@
 + 
 + 	if (logfile_arg != NULL)
 + 	{
