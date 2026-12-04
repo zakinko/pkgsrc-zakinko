@@ -1,0 +1,23 @@
+$NetBSD$
+
+Big-endian support.  Depend on //base:bits where a target now uses
+HostToLittle or LittleToHost.
+
+--- dictionary/system/BUILD.bazel.orig
++++ dictionary/system/BUILD.bazel
+@@ -82,6 +82,7 @@
+     deps = [
+         ":codec",
+         ":words_info",
++        "//base:bits",
+         "//base:japanese_util",
+         "//dictionary:dictionary_token",
+         "//storage/louds:louds_trie",
+@@ -153,6 +154,7 @@
+     deps = [
+         ":codec",
+         ":words_info",
++        "//base:bits",
+         "//base:file_stream",
+         "//base:file_util",
+         "//base:japanese_util",
