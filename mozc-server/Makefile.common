@@ -168,17 +168,24 @@ OSDEST.Linux=	linux-opt
 OSDEST.NetBSD=	netbsd-opt
 .else
 # build_mozc.py builds every Unix other than Linux and macOS as "Unix"
-# (patch-build__mozc.py).
+# (patch-build__mozc.py); macOS is asked for it below.
 OSDEST.Linux=	linux
 OSDEST.*=	unix
 
 MOZC_BUILD_MODE?=	Release
 
+# On macOS build_mozc.py defaults to "Mac", the input method app with its
+# bundles and Breakpad.  Ask for the server and helper as on other Unix.
+# The build step reads the target back from the version file.
+.if ${OPSYS} == "Darwin"
+MOZC_GYP_TARGET=	--target_platform=Unix
+.endif
+
 do-configure:
 	cd ${WRKSRC} && ${SETENV} ${MAKE_ENV} \
 		${PYTHONBIN} build_mozc.py gyp \
 			--gypdir=${LOCALBASE}/bin \
-			${MOZC_GYP_ARGS}
+			${MOZC_GYP_TARGET} ${MOZC_GYP_ARGS}
 .endif
 
 CHECK_PIE_SUPPORTED=	no
