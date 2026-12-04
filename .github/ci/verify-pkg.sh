@@ -21,6 +21,13 @@ PREFIX=${PREFIX:-/usr/pkg}
 TREE=${TREE:-/usr/pkgsrc}
 
 PATH=/sbin:/usr/sbin:/bin:/usr/bin:$PREFIX/bin:$PREFIX/sbin
+# OpenBSD は base に同じ名の pkg_info と pkg_delete を持ち、PATH の先に在る
+# /usr/sbin の物が "Invalid spec" と言う。pkgsrc の物を名指しする。
+PKG_INFO=$PREFIX/sbin/pkg_info
+PKG_DELETE=$PREFIX/sbin/pkg_delete
+# NetBSD のように base が pkgsrc の道具そのものなら、PATH の物を使う。
+[ -x "$PKG_INFO" ] || PKG_INFO=pkg_info
+[ -x "$PKG_DELETE" ] || PKG_DELETE=pkg_delete
 PATH=$PATH:/usr/X11R7/bin:/usr/X11R6/bin:/usr/local/bin
 export PATH
 unset PKG_PATH
@@ -92,7 +99,7 @@ if $PKGMAKE show-vars VARNAMES=PKG_FAIL_REASON 2>/dev/null |
 fi
 
 # 作り直しのときに古いものが残っていると install が拒まれる。
-pkg_delete -f "$PKGBASE" > /dev/null 2>&1 || true
+"$PKG_DELETE" -f "$PKGBASE" > /dev/null 2>&1 || true
 
 echo "--- build と install ---"
 # 出力を握り潰さない。ここは何時間もかかることがあり、握り潰すと
@@ -113,19 +120,19 @@ fi
 tail -5 /tmp/verify-$PKGBASE.log
 
 echo "--- 入ったものを見る ---"
-pkg_info -e "$PKGBASE" || { echo "FAIL: pkg_info が $PKGBASE を知らない"; exit 1; }
-pkg_info -L "$PKGBASE" | sed -n '1,15p'
+"$PKG_INFO" -e "$PKGBASE" || { echo "FAIL: pkg_info が $PKGBASE を知らない"; exit 1; }
+"$PKG_INFO" -L "$PKGBASE" | sed -n '1,15p'
 
 # PLIST に並べたものが実際に置かれたか。pkg_add は並んでいない物を入れない
 # ので、ここで見るのは「並べたのに無い」ほう。
 miss=0
-for f in $(pkg_info -qL "$PKGBASE" 2>/dev/null); do
+for f in $("$PKG_INFO" -qL "$PKGBASE" 2>/dev/null); do
 	[ -e "$f" ] || { echo "    無い: $f"; miss=$((miss + 1)); }
 done
 [ $miss -eq 0 ] || { echo "FAIL: $miss 個が置かれていない"; exit 1; }
 
 echo "--- 外せるか ---"
-$PKGMAKE deinstall > /dev/null 2>&1 || pkg_delete "$PKGBASE" > /dev/null 2>&1 || {
+$PKGMAKE deinstall > /dev/null 2>&1 || "$PKG_DELETE" "$PKGBASE" > /dev/null 2>&1 || {
 	echo "FAIL: $PKG が外せない"; exit 1; }
 
 echo "=== 通った: $PKG on $OS ==="
