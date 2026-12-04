@@ -130,6 +130,30 @@ jobs:
           # zstd の install と python314 の configure が MidnightBSD を知らない。
           run: TREE_PATCH=.github/ci/tree-patch-midnightbsd.sh sh .github/ci/build-on-bsd.sh
 
+  omnios:
+    name: OmniOS (illumos) amd64
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: ディスクを空ける
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+      - uses: actions/cache@v4
+        with:
+          path: .bsdcache
+          key: pkgs-omnios-amd64-${{ github.run_id }}
+          restore-keys: pkgs-omnios-amd64-
+      - uses: vmactions/omnios-vm@v1
+        with:
+          release: 'r151056'
+          envs: 'PKGS'
+          # 素の OmniOS にコンパイラは無く、base の tar は pkgsrc.tar.gz の
+          # pax 拡張ヘッダを知らない (pkgsrc-prs.yml と同じ)。
+          prepare: |
+            pkg install developer/gcc14 developer/build/gnu-make \
+                        archiver/gnu-tar || true
+          run: sh .github/ci/build-on-bsd.sh
+
   linux:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
