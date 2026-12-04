@@ -127,8 +127,8 @@ jobs:
         with:
           release: '4.0.7'
           envs: 'PKGS'
-          # zstd の programs/Makefile は MidnightBSD を install の相手に数えない。
-          run: TREE_PATCH=.github/ci/tree-patch-zstd.sh sh .github/ci/build-on-bsd.sh
+          # zstd の install と python314 の configure が MidnightBSD を知らない。
+          run: TREE_PATCH=.github/ci/tree-patch-midnightbsd.sh sh .github/ci/build-on-bsd.sh
 
   linux:
     name: ${{ matrix.name }}
