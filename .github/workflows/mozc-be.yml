@@ -115,4 +115,4 @@ jobs:
           github-token: ${{ github.token }}
       - uses: docker/setup-qemu-action@v3
       - name: gdb の下で打つ
-        run: sh .github/ci/mozc-be-gdb.sh
+        run: ARCH=${{ inputs.arch || 's390x' }} sh .github/ci/mozc-be-gdb.sh
