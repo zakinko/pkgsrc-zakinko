@@ -18,8 +18,10 @@ docker rm be-root > /dev/null
 ls "$R"/usr/lib/s390x-linux-gnu/libstdc++.so.6* > /dev/null
 B=$RUNNER_TEMP/be-bin
 mkdir -p "$B"; cp "$WS"/be-bin/* "$B"/; chmod +x "$B"/*
-export HOME=$RUNNER_TEMP/home; mkdir -p "$HOME"
-qemu-s390x -L "$R" -g 1234 "$B/mozc_server" --watch_dog_interval=600 > "$RUNNER_TEMP/server.out" 2>&1 &
+# mozc は profile の置き場が無いと server を起こさない (verify-mozc.sh)。
+# runner は root ではないので、そのまま打てる。
+export HOME=$RUNNER_TEMP/home; mkdir -p "$HOME/.config/mozc"
+qemu-s390x -L "$R" -g 1234 "$B/mozc_server" > "$RUNNER_TEMP/server.out" 2>&1 &
 sleep 3
 cat > "$RUNNER_TEMP/gdb.cmd" <<GDB
 set pagination off
@@ -32,7 +34,7 @@ GDB
 gdb-multiarch -batch -x "$RUNNER_TEMP/gdb.cmd" "$B/mozc_server" > "$RUNNER_TEMP/gdb.out" 2>&1 &
 GDBPID=$!
 sleep 20
-printf '(1 CreateSession)\n(2 SendKey 1 110)\n' | timeout 300 qemu-s390x -L "$R" "$B/mozc_emacs_helper" || true
+printf '(1 CreateSession)\n(2 SendKey 1 110)\n(3 SendKey 1 105)\n' | timeout 300 qemu-s390x -L "$R" "$B/mozc_emacs_helper" || true
 timeout 300 sh -c "while kill -0 $GDBPID 2>/dev/null; do sleep 5; done" || true
 echo "=== gdb"; cat "$RUNNER_TEMP/gdb.out"
 echo "=== server"; cat "$RUNNER_TEMP/server.out"
