@@ -15,6 +15,18 @@ tar xzf "$WS/mozc-src.tar.gz"
 # 段 1 は WRKSRC (mozc の src そのもの) を包んでいる。
 cd "$(dirname "$(find /build -maxdepth 3 -name build_mozc.py | head -1)")"
 OUT=$(pwd)/out_linux/Release
+# 台だけの細工。qemu の user-mode では別のプロセスの /proc/<pid>/exe が qemu
+# を指し、IPC の client が server の path の照合 (IPCPathManager::IsValidServer)
+# で落ちる。amd64 の binary を qemu-x86_64 の user-mode で走らせても同じに
+# 落ちることで確かめた。照合だけを外して組む。package の当て物ではない。
+python3 - <<'PY'
+f = 'ipc/ipc_path_manager.cc'
+t = open(f).read()
+o = '  if (server_path.empty()) {\n    // This means that we do not check the server path.\n    return true;\n  }\n'
+assert t.count(o) == 1, 'IsValidServer changed'
+t = t.replace(o, '  return true;  // mozc-be harness: qemu user-mode /proc/<pid>/exe\n' + o, 1)
+open(f, 'w').write(t)
+PY
 python3 build_mozc.py gyp --noqt --target_platform=Linux --gypdir=/usr/bin \
 	--server_dir="$OUT"
 python3 build_mozc.py build -c Release --jobs="$(nproc)" \
