@@ -24,6 +24,11 @@ on:
         description: '組み直さずに、この run の binary で打つだけにする (run id)'
         required: false
         default: ''
+      gdb:
+        description: 'bin_run の binary を gdb の下で走らせ、abort した所の backtrace を取る'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -74,7 +79,7 @@ jobs:
 
   retest:
     name: ${{ inputs.arch || 's390x' }} で打つだけ (run ${{ inputs.bin_run }} の binary)
-    if: inputs.bin_run != ''
+    if: inputs.bin_run != '' && !inputs.gdb
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -93,3 +98,20 @@ jobs:
               apt-get update -qq && apt-get install -y -qq --no-install-recommends libstdc++6 > /dev/null
               mkdir -p /build/bin && cp /ws/be-bin/* /build/bin/ && chmod +x /build/bin/*
               sh /ws/.github/ci/mozc-be-test.sh /build/bin'
+
+  gdb:
+    name: ${{ inputs.arch || 's390x' }} の abort を gdb で見る (run ${{ inputs.bin_run }} の binary)
+    if: inputs.bin_run != '' && inputs.gdb
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mozc-be-bin
+          path: be-bin
+          run-id: ${{ inputs.bin_run }}
+          github-token: ${{ github.token }}
+      - uses: docker/setup-qemu-action@v3
+      - name: gdb の下で打つ
+        run: sh .github/ci/mozc-be-gdb.sh
