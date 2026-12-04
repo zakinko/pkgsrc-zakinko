@@ -20,6 +20,14 @@ on:
         description: 'big endian の Debian の arch (s390x)'
         required: false
         default: 's390x'
+      bin_run:
+        description: '組み直さずに、この run の binary で打つだけにする (run id)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
 
 concurrency:
   group: mozc-be-${{ github.ref }}-${{ inputs.arch }}
@@ -28,6 +36,7 @@ concurrency:
 jobs:
   prepare:
     name: 当て物まで当てた木を作る
+    if: inputs.bin_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -55,3 +64,32 @@ jobs:
         run: |
           docker run --rm --platform linux/${{ inputs.arch || 's390x' }} \
             -v "$PWD:/ws" -e WS=/ws debian:13 sh /ws/.github/ci/mozc-be-build.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mozc-be-bin
+          path: be-bin/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  retest:
+    name: ${{ inputs.arch || 's390x' }} で打つだけ (run ${{ inputs.bin_run }} の binary)
+    if: inputs.bin_run != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mozc-be-bin
+          path: be-bin
+          run-id: ${{ inputs.bin_run }}
+          github-token: ${{ github.token }}
+      - uses: docker/setup-qemu-action@v3
+      - name: 打つ
+        run: |
+          docker run --rm --platform linux/${{ inputs.arch || 's390x' }} \
+            -v "$PWD:/ws" debian:13 sh -c '
+              apt-get update -qq && apt-get install -y -qq --no-install-recommends libstdc++6 > /dev/null
+              mkdir -p /build/bin && cp /ws/be-bin/* /build/bin/ && chmod +x /build/bin/*
+              sh /ws/.github/ci/mozc-be-test.sh /build/bin'
