@@ -106,6 +106,7 @@ SHA1 (patch-gyp_sunos__unsigned__char.h) = 585ea7288c2a56edce05f0f14690b4655661a
 SHA1 (patch-ipc_ipc__path__manager.cc) = 2752a9dc0e38bf96bd1958f204e1166f207dc6e0
 SHA1 (patch-ipc_unix__ipc.cc) = 32155d1aa092d533532a777829318093aef886fb
 SHA1 (patch-mac_mac.gyp) = ea209a702b571a2a6a14da2dc97b1994fe0604e7
+SHA1 (patch-prediction_dictionary__predictor.cc) = f724cb69f9e560a284184f80260125b46f182d97
 SHA1 (patch-prediction_prediction.gyp) = ec475fc328bb460221d7b4df1aef1ad9fc9fca87
 SHA1 (patch-prediction_prediction__base.gyp) = bc399ffae83e6578282812c09d764ac2777947dc
 SHA1 (patch-prediction_prediction__test.gyp) = 8144c0e95ef597cde131be9adb998bc09d5a2fb9
