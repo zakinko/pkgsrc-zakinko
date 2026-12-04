@@ -20,6 +20,10 @@ cd "$TREE/bootstrap"
 ./bootstrap --unprivileged --prefix="$REAL/pkg" --workdir="$REAL/bw" > "$REAL/bootstrap.log" 2>&1 \
 	|| { tail -50 "$REAL/bootstrap.log"; exit 1; }
 PATH=$REAL/pkg/bin:$REAL/pkg/sbin:$PATH
+# SKIP_DEPENDS は当て物に使う nbpatch (pkgtools/patch) まで飛ばすので、
+# それだけ先に入れる。
+(cd "$TREE/pkgtools/patch" && bmake install WRKOBJDIR="$REAL/obj" > "$REAL/nbpatch.log" 2>&1) \
+	|| { tail -30 "$REAL/nbpatch.log"; exit 1; }
 cd "$TREE/zakinko/mozc-server"
 bmake patch SKIP_DEPENDS=yes WRKOBJDIR="$REAL/obj"
 W=$(bmake show-var VARNAME=WRKSRC SKIP_DEPENDS=yes WRKOBJDIR="$REAL/obj")
