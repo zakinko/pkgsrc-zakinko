@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       arch:
-        description: 'big endian の Debian の arch (s390x)'
+        description: 'Debian の arch (s390x が big endian。amd64 は対照)'
         required: false
         default: 's390x'
       bin_run:
