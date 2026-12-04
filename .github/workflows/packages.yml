@@ -185,7 +185,8 @@ jobs:
             # curl は頼まない。RHEL9 系の image は curl-minimal を持っていて、
             # curl はそれと衝突し、transaction ごと中止される (mule-linux.yml と同じ)。
             dnf install -y -q gcc gcc-c++ make ca-certificates file \
-              perl patch tar gzip xz git diffutils findutils which sudo
+              perl patch tar gzip xz git diffutils findutils which sudo \
+              gcc-toolset-13-gcc-c++
           fi
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -194,7 +195,15 @@ jobs:
           key: pkgs-${{ matrix.image }}-${{ github.run_id }}
           restore-keys: pkgs-${{ matrix.image }}-
       - name: 組んで確かめる
-        run: sh .github/ci/build-on-bsd.sh
+        run: |
+          # EL9 の gcc は 11 で、pkgsrc は c++20 に gcc 12 以上を求めて
+          # lang/gcc12 を建てに行き、その build が libiberty で落ちる。
+          # EL9 で使える新しい gcc は gcc-toolset なので、それで組む。
+          if [ "${{ matrix.pm }}" = dnf ]; then
+            . /opt/rh/gcc-toolset-13/enable
+            export CC=gcc CXX=g++
+          fi
+          sh .github/ci/build-on-bsd.sh
 
   darwin:
     name: macOS (Darwin)
