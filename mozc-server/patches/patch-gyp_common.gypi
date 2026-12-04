@@ -3,6 +3,11 @@ $NetBSD$
 Give the Unix systems other than Linux and macOS the flags Linux gets:
 -fPIC, -fno-exceptions and -pthread.  Without this they get none of them.
 
+On macOS keep the Xcode.app compilers and the pinned SDK to the Mac IME
+build.  The Unix target uses the compiler from the environment and the
+SDK that is installed; with the SDK pinned, gyp fails when Xcode does not
+carry that exact version.
+
 --- gyp/common.gypi.orig
 +++ gyp/common.gypi
 @@ -74,6 +74,13 @@
@@ -32,10 +37,16 @@ Give the Unix systems other than Linux and macOS the flags Linux gets:
      ],
    },
    'target_defaults': {
-@@ -222,6 +235,28 @@
+@@ -222,23 +235,48 @@
            '-Wno-deprecated',
          ],
        }],
+-      ['OS=="mac"', {
+-        'make_global_settings': [
+-          ['CC', '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang'],
+-          ['CXX', '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++'],
+-          ['LINK', '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++'],
+-          ['LDPLUSPLUS', '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++'],
 +      ['OS!="linux" and OS!="mac" and OS!="win"', {
 +        'cflags': [
 +          '<@(unix_cflags)',
@@ -46,11 +57,11 @@ Give the Unix systems other than Linux and macOS the flags Linux gets:
 +          # We use deprecated <hash_map> and <hash_set> instead of upcoming
 +          # <unordered_map> and <unordered_set>.
 +          '-Wno-deprecated',
-+        ],
+         ],
 +        'ldflags': [
 +          '-pthread',
 +        ],
-+        'conditions': [
+         'conditions': [
 +          ['OS=="netbsd"', {
 +            'defines': [
 +              '_NETBSD_SOURCE',
@@ -58,6 +69,27 @@ Give the Unix systems other than Linux and macOS the flags Linux gets:
 +          }],
 +        ],
 +      }],
-       ['OS=="mac"', {
-         'make_global_settings': [
-           ['CC', '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang'],
++      ['OS=="mac"', {
++        'conditions': [
+           ['target_platform=="Mac"', {
++            'make_global_settings': [
++              ['CC', '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang'],
++              ['CXX', '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++'],
++              ['LINK', '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++'],
++              ['LDPLUSPLUS', '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++'],
++            ],
+             'xcode_settings': {
+               'ARCHS': ['x86_64'],
+               'MACOSX_DEPLOYMENT_TARGET': '<(mac_deployment_target)',
++              'SDKROOT': 'macosx<(mac_sdk)',
+             },
+           }],
+         ],
+         'xcode_settings': {
+-          'SDKROOT': 'macosx<(mac_sdk)',
++          # The Unix target on macOS builds with the compiler in the
++          # environment and the SDK that is installed.
++          'SDKROOT': 'macosx',
+           'GCC_ENABLE_CPP_EXCEPTIONS': 'NO',  # -fno-exceptions
+           'GCC_SYMBOLS_PRIVATE_EXTERN': 'NO',  # No -fvisibility=hidden
+           'OTHER_CFLAGS': [
