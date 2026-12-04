@@ -125,3 +125,4 @@ SHA1 (patch-storage_louds_bit__vector__based__array.cc) = cdce47538918a1567d2f3e
 SHA1 (patch-storage_louds_louds__trie.cc) = a9b1d8da7469c4cac90588ae18fb7b85175254d0
 SHA1 (patch-storage_louds_simple__succinct__bit__vector__index.cc) = acebe461e5829d90b4b3c9bdae7a665b5816ff80
 SHA1 (patch-storage_lru__storage.cc) = 067342f024dde3d0f553d6484562cbec5a4cc641
+SHA1 (patch-third__party_abseil-cpp_absl_base_internal_sysinfo.cc) = abd3e0b9d469b969ec85d9584b0de6c46ecf71d2
