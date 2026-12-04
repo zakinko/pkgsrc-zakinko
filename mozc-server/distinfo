@@ -87,3 +87,4 @@ SHA1 (patch-prediction_prediction__test.gyp) = 8144c0e95ef597cde131be9adb998bc09
 SHA1 (patch-renderer_renderer.gyp) = 47b6c715af7363a300614138f2d3d109c4f13d12
 SHA1 (patch-server_server.gyp) = 93c8f9a834a9a10792dc14052f18e4adde97eb69
 SHA1 (patch-session_session.cc) = 3065bae04c77621e6d0051d9c110fada852bed0d
+SHA1 (patch-third__party_abseil-cpp_absl_base_internal_sysinfo.cc) = abd3e0b9d469b969ec85d9584b0de6c46ecf71d2
