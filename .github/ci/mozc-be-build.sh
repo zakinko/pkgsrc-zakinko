@@ -14,7 +14,8 @@ python3 -c 'import sys; print("byteorder", sys.byteorder)'
 WS=${WS:-/ws}
 mkdir -p /build && cd /build
 tar xzf "$WS/mozc-src.tar.gz"
-cd mozc-*/src
+# 段 1 は WRKSRC (mozc の src そのもの) を包んでいる。
+cd "$(dirname "$(find /build -maxdepth 3 -name build_mozc.py | head -1)")"
 OUT=$(pwd)/out_linux/Release
 python3 build_mozc.py gyp --noqt --target_platform=Linux --gypdir=/usr/bin \
 	--server_dir="$OUT"
