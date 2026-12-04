@@ -21,9 +21,9 @@ cd "$TREE/bootstrap"
 	|| { tail -50 "$REAL/bootstrap.log"; exit 1; }
 PATH=$REAL/pkg/bin:$REAL/pkg/sbin:$PATH
 # SKIP_DEPENDS は道具の依存まで飛ばすので、展開に使う bsdtar
-# (archivers/libarchive。mozc は EXTRACT_USING=bsdtar) と、当て物に使う
+# (archivers/bsdtar。mozc は EXTRACT_USING=bsdtar) と、当て物に使う
 # nbpatch (devel/nbpatch) を先に入れる。
-for d in archivers/libarchive devel/nbpatch; do
+for d in archivers/bsdtar devel/nbpatch; do
 	(cd "$TREE/$d" && bmake install WRKOBJDIR="$REAL/obj" > "$REAL/tool.log" 2>&1) \
 		|| { tail -30 "$REAL/tool.log"; exit 1; }
 done
