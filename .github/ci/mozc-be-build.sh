@@ -26,5 +26,7 @@ printf '(1 CreateSession)\n(2 SendKey 1 110)\n(3 SendKey 1 105)\n(4 SendKey 1 10
 HOME=/build/home; mkdir -p "$HOME"; export HOME
 "$OUT/mozc_emacs_helper" < /build/keys > /build/conv.out 2>&1 || true
 cat /build/conv.out
+# server が落ちたときに何処で止まったかを見る。mozc は ~/.mozc に log を書く。
+for l in "$HOME"/.mozc/*.log; do [ -f "$l" ] && { echo "=== $l"; tail -60 "$l"; }; done
 grep -q '日本語' /build/conv.out
 echo "=== big endian で「日本語」が出た ==="
