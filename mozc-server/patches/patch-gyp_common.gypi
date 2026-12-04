@@ -10,6 +10,9 @@ carry that exact version.  It also names the architecture of the build
 machine: without ARCHS gyp falls back to i386 when it cannot tell the
 Xcode version, and the link fails.
 
+On illumos and Solaris include gyp/sunos_unsigned_char.h before every
+source file, so that int8_t stays signed under -funsigned-char.
+
 --- gyp/common.gypi.orig
 +++ gyp/common.gypi
 @@ -74,6 +74,13 @@
@@ -39,7 +42,7 @@ Xcode version, and the link fails.
      ],
    },
    'target_defaults': {
-@@ -222,23 +235,51 @@
+@@ -222,23 +235,59 @@
            '-Wno-deprecated',
          ],
        }],
@@ -67,6 +70,14 @@ Xcode version, and the link fails.
 +          ['OS=="netbsd"', {
 +            'defines': [
 +              '_NETBSD_SOURCE',
++            ],
++          }],
++          ['OS=="solaris"', {
++            # illumos and Solaris make int8_t a plain char whenever the ISA's
++            # char is signed, whatever -funsigned-char says.  Read the
++            # header that puts that right before anything else.
++            'cflags': [
++              '-include', '<(abs_depth)/gyp/sunos_unsigned_char.h',
 +            ],
 +          }],
 +        ],
