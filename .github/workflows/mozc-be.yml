@@ -1,0 +1,57 @@
+name: mozc (big endian)
+
+# mozc を big endian の機械で組み、変換まで確かめる。
+#
+# 上流の mozc は big endian を static_assert で拒んでいて、pkgsrc では
+# 書式を明示的な little endian にそろえて移植する。それを測る台。
+#
+# vmactions の NetBSD/sparc64 と FreeBSD/powerpc64 は CPU ごとの模倣で、
+# abseil と protobuf を含む mozc 一式が job の上限に収まらない。ここでは
+# x86 の runner で pkgsrc の当て物まで当てた木を作り (段 1)、qemu の
+# user-mode で動かす Debian の s390x の container で組む (段 2)。命令だけ
+# を翻訳するので一桁速い。
+#
+# 重いので push では起こさない。
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: 'big endian の Debian の arch (s390x)'
+        required: false
+        default: 's390x'
+
+concurrency:
+  group: mozc-be-${{ github.ref }}-${{ inputs.arch }}
+  cancel-in-progress: true
+
+jobs:
+  prepare:
+    name: 当て物まで当てた木を作る
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: pkgsrc で patch の段まで
+        run: sh .github/ci/mozc-be-prepare.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mozc-src
+          path: mozc-src.tar.gz
+          retention-days: 3
+
+  build:
+    name: ${{ inputs.arch || 's390x' }} で組んで打つ
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mozc-src
+      - uses: docker/setup-qemu-action@v3
+      - name: 組んで打つ
+        run: |
+          docker run --rm --platform linux/${{ inputs.arch || 's390x' }} \
+            -v "$PWD:/ws" -e WS=/ws debian:13 sh /ws/.github/ci/mozc-be-build.sh
