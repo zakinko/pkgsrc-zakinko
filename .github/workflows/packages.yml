@@ -198,10 +198,11 @@ jobs:
         run: |
           # EL9 の gcc は 11 で、pkgsrc は c++20 に gcc 12 以上を求めて
           # lang/gcc12 を建てに行き、その build が libiberty で落ちる。
-          # EL9 で使える新しい gcc は gcc-toolset なので、それで組む。
+          # EL9 で使える新しい gcc は gcc-toolset なので、pkgsrc の GCCBASE
+          # でそれを指す。PATH に足しても build-on-bsd.sh が冒頭で PATH を
+          # 置き直すので効かない。
           if [ "${{ matrix.pm }}" = dnf ]; then
-            . /opt/rh/gcc-toolset-13/enable
-            export CC=gcc CXX=g++
+            export MKCONF_EXTRA='GCCBASE=/opt/rh/gcc-toolset-13/root/usr'
           fi
           sh .github/ci/build-on-bsd.sh
 
