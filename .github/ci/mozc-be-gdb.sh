@@ -19,14 +19,14 @@ ls "$R"/usr/lib/s390x-linux-gnu/libstdc++.so.6* > /dev/null
 B=$RUNNER_TEMP/be-bin
 mkdir -p "$B"; cp "$WS"/be-bin/* "$B"/; chmod +x "$B"/*
 export HOME=$RUNNER_TEMP/home; mkdir -p "$HOME"
-qemu-s390x -L "$R" -g 1234 "$B/mozc_server" > "$RUNNER_TEMP/server.out" 2>&1 &
+qemu-s390x -L "$R" -g 1234 "$B/mozc_server" --watch_dog_interval=600 --v=1 --logtostderr > "$RUNNER_TEMP/server.out" 2>&1 &
 sleep 3
 cat > "$RUNNER_TEMP/gdb.cmd" <<GDB
 set pagination off
 set sysroot $R
 target remote :1234
 continue
-bt 40
+thread apply all bt 30
 info registers pc
 GDB
 gdb-multiarch -batch -x "$RUNNER_TEMP/gdb.cmd" "$B/mozc_server" > "$RUNNER_TEMP/gdb.out" 2>&1 &
