@@ -44,6 +44,9 @@ GITHUB_SUBMODULES+=	hiroyuki-komatsu japanese-usage-dictionary e5b3425575734c323
 GITHUB_SUBMODULES+=	protocolbuffers protobuf 4b0c3aacf0657fbf38253b38918d3358dd4319ec third_party/protobuf
 GITHUB_SUBMODULES+=	abseil abseil-cpp 255c84dadd029fd8ad25c5efb5933e47beaa00c7 third_party/abseil-cpp
 GITHUB_SUBMODULES+=	microsoft wil fc5dbf55989fe20351c71d038a8d12de4b397a6d third_party/wil
+# GITHUB_SUBMODULES extracts with --strip-components, which the tar of some
+# platforms (OpenBSD) does not take.
+EXTRACT_USING=		bsdtar
 
 DISTFILES+=	${DEFAULT_DISTFILES}
 
