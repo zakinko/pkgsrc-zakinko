@@ -87,7 +87,8 @@ jobs:
         with:
           release: '7.9'
           envs: 'PKGS'
-          run: sh .github/ci/build-on-bsd.sh
+          # libffi は mmap が W|X を ENOTSUP で断ると二重の mapping に移らない。
+          run: TREE_PATCH=.github/ci/tree-patch-libffi.sh sh .github/ci/build-on-bsd.sh
 
   dragonfly:
     name: DragonFly amd64
@@ -106,7 +107,8 @@ jobs:
         with:
           release: '6.4.2'
           envs: 'PKGS'
-          run: sh .github/ci/build-on-bsd.sh
+          # DragonFly の posix_spawn は SETSIGDEF の全集合で EINVAL を返す。
+          run: TREE_PATCH=.github/ci/tree-patch-libuv.sh sh .github/ci/build-on-bsd.sh
 
   midnightbsd:
     name: MidnightBSD amd64
