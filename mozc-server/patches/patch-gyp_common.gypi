@@ -11,7 +11,8 @@ machine: without ARCHS gyp falls back to i386 when it cannot tell the
 Xcode version, and the link fails.
 
 On illumos and Solaris include gyp/sunos_unsigned_char.h before every
-source file, so that int8_t stays signed under -funsigned-char.
+source file, so that int8_t stays signed under -funsigned-char, and link
+libsocket and libnsl, which hold the socket calls there.
 
 --- gyp/common.gypi.orig
 +++ gyp/common.gypi
@@ -42,7 +43,7 @@ source file, so that int8_t stays signed under -funsigned-char.
      ],
    },
    'target_defaults': {
-@@ -222,23 +235,59 @@
+@@ -222,23 +235,67 @@
            '-Wno-deprecated',
          ],
        }],
@@ -79,6 +80,14 @@ source file, so that int8_t stays signed under -funsigned-char.
 +            'cflags': [
 +              '-include', '<(abs_depth)/gyp/sunos_unsigned_char.h',
 +            ],
++            # The socket calls live in libsocket, and some of what they
++            # use in libnsl, rather than in libc.
++            'link_settings': {
++              'libraries': [
++                '-lsocket',
++                '-lnsl',
++              ],
++            },
 +          }],
 +        ],
 +      }],
