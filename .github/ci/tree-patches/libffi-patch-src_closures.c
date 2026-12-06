@@ -7,9 +7,9 @@ mapping with ENOTSUP, as OpenBSD does, not only EPERM or EACCES.
 Without it every closure allocation fails there, and Python reports
 importing _ctypes as a MemoryError.
 
---- src/closures.c.orig
+--- src/closures.c.orig	2021-06-27 18:03:12.000000000 +0000
 +++ src/closures.c
-@@ -40,6 +40,7 @@
+@@ -38,6 +38,7 @@
  
  #ifdef __NetBSD__
  #include <sys/param.h>
@@ -17,23 +17,22 @@ importing _ctypes as a MemoryError.
  #endif
  
  #if __NetBSD_Version__ - 0 >= 799007200
-@@ -126,7 +127,15 @@
- ffi_tramp_is_present (__attribute__((unused)) void *ptr)
+@@ -119,6 +120,14 @@ ffi_tramp_is_present (__attribute__((unu
  {
    return 0;
-+}
+ }
 +
 +void *
 +ffi_data_to_code_pointer (void *data)
 +{
 +  errx(1, "ffi_data_to_code_pointer: not implemented");
 +  return NULL;
- }
++}
 +
  #else /* !NetBSD with PROT_MPROTECT */
  
  #if !FFI_MMAP_EXEC_WRIT && !FFI_EXEC_TRAMPOLINE_TABLE
-@@ -958,7 +967,8 @@
+@@ -1245,7 +1254,8 @@ dlmmap (void *start, size_t length, int
      {
        ptr = mmap (start, length, prot | PROT_EXEC, flags, fd, offset);
  
