@@ -283,6 +283,13 @@ fi
 if [ -n "${MKCONF_EXTRA:-}" ]; then
 	printf '%s\n' "$MKCONF_EXTRA" >> "$MKCONF"
 fi
+# mozc-elisp は emacs を要る。既定の emacs30 は GUI 付きで、cairo、glib2、
+# 文書の道具まで引き込み、mozc-elisp と関わりの無い所で止まる (macOS の
+# xmlto、MidnightBSD の glib2 の試験)。verify-mozc.sh と同じく端末版で測る。
+case " $PKGS " in
+*" mozc-elisp "*)
+	grep -q '^EMACS_TYPE' "$MKCONF" || printf 'EMACS_TYPE=\temacs30nox\n' >> "$MKCONF" ;;
+esac
 cat "$MKCONF"
 
 # 手元に取ってある配布物を先に置く。KAIST の書庫は落ちていることがある。
