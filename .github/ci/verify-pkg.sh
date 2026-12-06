@@ -79,6 +79,9 @@ fi
 
 echo "--- $PKG ($OS $(uname -r) / $(uname -m)) ---"
 cd "$DIR" || { echo "FAIL: $DIR が無い"; exit 1; }
+# 入る名前は dir の名前と限らない。mozc-elisp は EMACS_PKGNAME_PREFIX が
+# 付いて emacs30-mozc-elisp になる。pkgsrc に聞き、聞けなければ dir の名前。
+b=$($PKGMAKE show-var VARNAME=PKGBASE 2>/dev/null) && [ -n "$b" ] && PKGBASE=$b
 
 if [ ! -f distinfo ]; then
 	echo "--- distinfo が無いので makesum ---"

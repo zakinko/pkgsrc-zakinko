@@ -1,0 +1,15 @@
+$NetBSD$
+
+MidnightBSD is a FreeBSD derivative; treat it as freebsd.
+
+--- configure.orig
++++ configure
+@@ -8762,7 +8762,7 @@
+   ;;
+ 
+   ## FreeBSD ports
+-  *-*-freebsd* )
++  *-*-freebsd* | *-*-midnightbsd* )
+     opsys=freebsd
+   ;;
+ 
