@@ -7,13 +7,14 @@ Chunk 4: should probably be handled in the Makefile instead
 Chunk 8: Do not set duplicated HAVE_UUID_H. This is a hack only for pkgsrc.
          For upstream, detection of uuig_create and uuid_enc_be should be
          improved.
+
 Chunks 3, 5, 6, 7: Build the shared library and the shared modules on
          MidnightBSD as on FreeBSD.  configure does not know MidnightBSD,
          so it got no -fPIC and linked modules with a bare ld.
 
---- configure.orig
+--- configure.orig	2026-08-05 10:29:49.000000000 +0000
 +++ configure
-@@ -3768,7 +3768,7 @@
+@@ -3766,7 +3766,7 @@ fi
      fi
          ac_cv_prog_PYTHON_FOR_REGEN=$with_build_python
      PYTHON_FOR_FREEZE="$with_build_python"
@@ -22,7 +23,7 @@ Chunks 3, 5, 6, 7: Build the shared library and the shared modules on
      { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $with_build_python" >&5
  printf "%s\n" "$with_build_python" >&6; }
  
-@@ -4582,7 +4582,7 @@
+@@ -4580,7 +4580,7 @@ fi
  
  
  
@@ -40,7 +41,7 @@ Chunks 3, 5, 6, 7: Build the shared library and the shared modules on
        LDLIBRARY='libpython$(LDVERSION).so'
        BLDLIBRARY='-L. -lpython$(LDVERSION)'
        RUNSHARED=LD_LIBRARY_PATH=`pwd`${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}
-@@ -10235,7 +10235,7 @@
+@@ -10228,7 +10228,7 @@ fi
  if test "x$ac_cv_gcc_compat" = xyes
  then :
  
@@ -76,23 +77,22 @@ Chunks 3, 5, 6, 7: Build the shared library and the shared modules on
  		if [ "`$CC -dM -E - </dev/null | grep __ELF__`" != "" ]
  		then
  			LINKFORSHARED="-Wl,--export-dynamic"
-@@ -14696,15 +14696,7 @@
- 
+@@ -14668,14 +14668,6 @@ then :
  
  fi
--
+ 
 -# gh-124228: While the libuuid library is available on NetBSD and OpenBSD,
 -# it supports only UUID version 4.
 -# This restriction inhibits the proper generation of time-based UUIDs.
 -if test "$ac_sys_system" = "NetBSD" || test "$ac_sys_system" = "OpenBSD"; then
 -  have_uuid=missing
 -  printf "%s\n" "#define HAVE_UUID_H 0" >>confdefs.h
- 
+-
 -fi
  
  if test "x$have_uuid" = xmissing
  then :
-@@ -27037,7 +27029,7 @@
+@@ -26966,7 +26958,7 @@ printf "%s\n" "#define ALT_SOABI \"${ALT
  fi
  
  
@@ -101,7 +101,7 @@ Chunks 3, 5, 6, 7: Build the shared library and the shared modules on
  
  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking LDVERSION" >&5
  printf %s "checking LDVERSION... " >&6; }
-@@ -27107,11 +27099,7 @@
+@@ -27036,11 +27028,7 @@ fi
  
  
  
