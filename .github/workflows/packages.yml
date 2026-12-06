@@ -204,6 +204,11 @@ jobs:
           if [ "${{ matrix.pm }}" = dnf ]; then
             export MKCONF_EXTRA='GCCBASE=/opt/rh/gcc-toolset-13/root/usr'
           fi
+          # Debian の multiarch の header の dir を mk/platform/Linux.mk に並べる。
+          # 無いと builtin.mk の判定が外れる (tree-patch-linux-debian.sh)。
+          if [ "${{ matrix.pm }}" = apt ]; then
+            export TREE_PATCH=.github/ci/tree-patch-linux-debian.sh
+          fi
           sh .github/ci/build-on-bsd.sh
 
   darwin:
