@@ -21,7 +21,7 @@ if grep -q '^_OPSYS_INCLUDE_DIRS?=	/usr/include /usr/include/x86_64-linux-gnu' "
 	echo "  Linux.mk: 既に multiarch の header の dir が在る。何もしない"
 	exit 0
 fi
-patch -C -f -F0 -p0 -d "$TREE" -i "$D/tree-patches/linux-mk-debian-include.diff" < /dev/null > /dev/null \
+patch --dry-run -f -F0 -p0 -d "$TREE" -i "$D/tree-patches/linux-mk-debian-include.diff" < /dev/null > /dev/null \
 	|| { echo "!! Linux.mk: 空当てが通らない" >&2; exit 1; }
 patch -f -p0 -d "$TREE" -i "$D/tree-patches/linux-mk-debian-include.diff" < /dev/null > /dev/null
 rm -f "$M.orig"
