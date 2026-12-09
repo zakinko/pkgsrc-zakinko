@@ -1,9 +1,11 @@
 # $NetBSD$
 
+# used by zakinko/ibus-mozc/Makefile
 # used by zakinko/mozc-elisp/Makefile
 # used by zakinko/mozc-renderer/Makefile
 # used by zakinko/mozc-server/Makefile
 # used by zakinko/mozc-tool/Makefile
+# used by zakinko/uim-mozc/Makefile
 
 # 3.35.6354 carries no GYP at all: no src/build_mozc.py, no src/gyp/, not one
 # .gyp or .gypi file.  Bazel is the only way upstream builds it now.  GYP went
@@ -137,6 +139,8 @@ SUBST_STAGE.prefix=	pre-configure
 SUBST_MESSAGE.prefix=	Setting PREFIX
 SUBST_FILES.prefix+=	base/process.cc
 SUBST_FILES.prefix+=	base/system_util.cc
+SUBST_FILES.prefix+=	config.bzl
+SUBST_FILES.prefix+=	unix/ibus/ibus.gyp
 SUBST_VARS.prefix+=	PREFIX
 SUBST_VARS.prefix+=	X11BASE
 
