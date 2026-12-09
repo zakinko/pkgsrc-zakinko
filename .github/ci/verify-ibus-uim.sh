@@ -69,6 +69,7 @@ pkgin -y update
 cd /usr/pkgsrc/zakinko/mozc-server
 PY=$(make show-var VARNAME=PYPACKAGE)
 PYP=$(make show-var VARNAME=PYPKGPREFIX)
+PYBIN=$(make show-var VARNAME=PYTHONBIN)
 pkgin -y install "$PY" "$PYP-gyp" "$PYP-six" ninja-build pkgconf unzip \
 	ibus uim qt6-qtbase MesaLib xdg-utils pkglint || true
 pkg_info | egrep '^(python|py[0-9]+-gyp|ninja|ibus|uim|qt6-qtbase|MesaLib|pkglint)' || true
@@ -139,7 +140,7 @@ if pkg_info -e uim-mozc > /dev/null; then
 	ldd "$M" | tee "$REAL/ldd.uim"
 	grep -q 'not found' "$REAL/ldd.uim" && FAIL="$FAIL uim-ldd"
 	# 未定義の symbol まで解決できるかは dlopen して見る。
-	python3 -c "import ctypes, sys; ctypes.CDLL(sys.argv[1], ctypes.RTLD_NOW); print('dlopen ok')" "$M" ||
+	"$PYBIN" -c "import ctypes, sys; ctypes.CDLL(sys.argv[1], ctypes.RTLD_NOW); print('dlopen ok')" "$M" ||
 		FAIL="$FAIL uim-dlopen"
 	grep -n mozc /usr/pkg/share/uim/installed-modules.scm || FAIL="$FAIL uim-registered"
 	strings "$M" | grep -E '^/usr/(pkg|lib)/.*mozc' | sort -u
