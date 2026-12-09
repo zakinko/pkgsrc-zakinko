@@ -1,5 +1,7 @@
 # From the Arch Linux AUR package uim-mozc, commit
-# 186d5689ae73e9239b4024c16adaea39af76d7ad, unchanged below this comment.
+# 186d5689ae73e9239b4024c16adaea39af76d7ad.  The one change is that
+# cc_shared_library takes deps where it took roots; the rules_cc that Bazel 9
+# resolves refuses roots ("This attribute has been renamed to 'deps'").
 
 # Copyright 2010-2021, Google Inc.
 # All rights reserved.
@@ -90,5 +92,5 @@ cc_library(
 
 cc_shared_library(
     name = "uim-mozc",
-    roots = ["uim_mozc_lib"],
+    deps = ["uim_mozc_lib"],
 )
