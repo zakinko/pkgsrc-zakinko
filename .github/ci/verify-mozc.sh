@@ -38,7 +38,7 @@ if [ ! -d /usr/pkgsrc/mk ]; then
 fi
 echo "ツリーの鮮度: $(ls -t /usr/pkgsrc/doc/CHANGES-* | head -1 | xargs tail -1)"
 mkdir -p /usr/pkgsrc/zakinko
-for p in mozc-server mozc-elisp; do
+for p in mozc-server mozc-elisp mozc-renderer mozc-tool; do
 	rm -rf /usr/pkgsrc/zakinko/$p
 	cp -R "$WS/$p" /usr/pkgsrc/zakinko/$p
 done
@@ -82,8 +82,16 @@ cd /usr/pkgsrc/zakinko/mozc-elisp
 make package-install
 echo "組むのに $(( $(date +%s) - start )) 秒"
 
+for p in mozc-renderer mozc-tool; do
+	stage "$p を組む"
+	start=$(date +%s)
+	cd /usr/pkgsrc/zakinko/$p
+	make package-install
+	echo "組むのに $(( $(date +%s) - start )) 秒"
+done
+
 stage "出来たもの"
-for f in /usr/pkg/libexec/mozc_server /usr/pkg/bin/mozc_emacs_helper; do
+for f in /usr/pkg/libexec/mozc_server /usr/pkg/bin/mozc_emacs_helper /usr/pkg/libexec/mozc_renderer /usr/pkg/libexec/mozc_tool; do
 	ls -l "$f"
 	file "$f"
 done
@@ -106,6 +114,6 @@ stage "外す"
 # mozc-elisp は EMACS_PKGNAME_PREFIX が付いて emacs30-mozc-elisp のように
 # 入るので、入っている名前を引いてから外す。
 ELISP=$(pkg_info -e '*mozc-elisp-[0-9]*')
-pkg_delete "$ELISP" mozc-server
+pkg_delete mozc-renderer mozc-tool "$ELISP" mozc-server
 [ ! -e /usr/pkg/libexec/mozc_server ]
 echo "=== 通った ==="
