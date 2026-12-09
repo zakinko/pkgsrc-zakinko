@@ -105,6 +105,19 @@ echo "MOZC_BUILDER=$(make show-var VARNAME=MOZC_BUILDER)"
 
 set +e
 FAIL=
+
+# ibus-mozc は木と同じく mozc-renderer と mozc-tool に依存し、この二つは Qt6
+# を buildlink する。木の qt6-qtbase が 11.0 の binary package より新しいと
+# Qt6 を source から組み始め、制限時間に収まらない。そのときは、この測定に
+# 限って写した ibus-mozc から二つの DEPENDS を外し、外したと log に出す。
+QTDEP=$(cd /usr/pkgsrc/zakinko/mozc-renderer && make show-var VARNAME=BUILDLINK_API_DEPENDS.qt6-qtbase | tr ' ' '\n' | tail -1)
+QTABI=$(cd /usr/pkgsrc/zakinko/mozc-renderer && make show-var VARNAME=BUILDLINK_ABI_DEPENDS.qt6-qtbase | tr ' ' '\n' | tail -1)
+echo "木の qt6-qtbase の要求: $QTDEP $QTABI、入っている物: $(pkg_info -e qt6-qtbase)"
+if ! pkg_info -e "$QTABI" > /dev/null; then
+	echo "=== qt6-qtbase の binary が木の要求を満たさないので、ibus-mozc の renderer と tool の DEPENDS を外して測る ==="
+	sed -i -e '/^DEPENDS+=.*mozc-renderer/d' -e '/^DEPENDS+=.*mozc-tool/d' /usr/pkgsrc/zakinko/ibus-mozc/Makefile
+	grep -n '^DEPENDS' /usr/pkgsrc/zakinko/ibus-mozc/Makefile
+fi
 for p in ibus-mozc uim-mozc; do
 	stage "$p を組む"
 	start=$(date +%s)
@@ -153,7 +166,8 @@ if pkg_info -e uim-mozc > /dev/null; then
 	IM=$(find /usr/pkg/etc /usr/pkg/share/uim /usr/pkg/var /var -name installed-modules.scm 2>/dev/null)
 	echo "installed-modules.scm: $IM"
 	[ -n "$IM" ] && grep -n mozc $IM || FAIL="$FAIL uim-registered"
-	su - mozctest -c "uim-sh -e '(require-module \"mozc\")'" > "$REAL/uim-sh.out" 2>&1
+	# require-module が libuim-mozc.so を読み込めば mozc-lib-init が定義される。
+	su - mozctest -c "uim-sh -e '(begin (require-module \"mozc\") (symbol-bound? (quote mozc-lib-init)))'" > "$REAL/uim-sh.out" 2>&1
 	echo "uim-sh rc=$?"; cat "$REAL/uim-sh.out"
 	grep -q '^#t' "$REAL/uim-sh.out" || FAIL="$FAIL uim-load"
 	strings "$M" | grep -E '^/usr/(pkg|lib)/.*mozc' | sort -u
