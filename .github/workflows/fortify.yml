@@ -10,9 +10,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { g: gcc15, what: install }
-          - { g: gcc16, what: install }
-          - { g: gcc9, what: build }
+          - { g: gcc9, what: install }
+          - { g: gcc10, what: install }
+          - { g: gcc13, what: install }
+          - { g: gcc14, what: install }
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     container: almalinux:9
