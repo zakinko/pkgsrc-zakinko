@@ -22,12 +22,17 @@ for p in mozc-server mozc-renderer mozc-tool fcitx5-mozc; do
 done
 cp "$WS/Makefile" /usr/pkgsrc/zakinko/Makefile
 echo "PKG_OPTIONS.mozc=	bazel" >> /etc/mk.conf
+# cdn のバイナリパッケージは木より古く、木が nb を上げた依存 (libxml2 の
+# nb1 など) は手元で組まれる。それを入れる pkg_add が、pkgin で入れた古い版と
+# ぶつかって止まる。-U で置き換えさせる。
+echo "NATIVE_PKG_ADD_CMD=	/usr/pkg/sbin/pkg_add -U" >> /etc/mk.conf
 
 stage "依存をバイナリで入れる"
 cd /usr/pkgsrc/zakinko/mozc-server
 PY=$(make show-var VARNAME=PYPACKAGE)
 pkgin -y install "$PY" pkgconf unzip fcitx5 qt6-qtbase MesaLib xdg-utils \
-	hicolor-icon-theme gettext-tools pkglint || true
+	hicolor-icon-theme gettext-tools pkglint \
+	glib2-tools vulkan-headers cmake gmake libtool-base m4 nghttp2 curl libxml2 || true
 pkg_info | egrep -i '^(python|fcitx5|qt6-qtbase|MesaLib|gettext-tools|pkglint)' || true
 
 stage "fcitx5-mozc の distinfo を取り直して突き合わせる"
