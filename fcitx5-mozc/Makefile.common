@@ -1,0 +1,87 @@
+# $NetBSD$
+
+# used by zakinko/fcitx5-mozc/Makefile
+
+# The fcitx5 front end lives only in fcitx/mozc, on its "fcitx" branch, which
+# merges google/mozc master every day.  This commit is the merge of the
+# google/mozc 3.35.6354 tag itself (0136c35782536cb43d710575c311cd4185982738,
+# its second parent), so the engine is the same source as zakinko/mozc-server.
+# Against the 3.35.6354 tarball it adds only unix/fcitx/, unix/fcitx5/,
+# BUILD.fcitx.bazel, ../scripts/, two repositories in MODULE.bazel and two
+# visibility lines in session/BUILD.bazel.
+DISTNAME=	mozc-3.35.6354
+CATEGORIES=	inputmethod
+MASTER_SITES=	${MASTER_SITE_GITHUB:=fcitx/}
+GITHUB_PROJECT=	mozc
+GITHUB_TAG=	5b4f639a35c17ca6c49ff9f0c0803bfc5bc944a3
+
+MAINTAINER=	ryoon@NetBSD.org
+HOMEPAGE=	https://github.com/google/mozc/
+COMMENT=	Fcitx5 module for Japanese inputmethod Mozc engine
+LICENSE=	modified-bsd
+
+# 3.34 dropped .gitmodules; bzlmod fetches abseil, protobuf and the rest
+# while the build runs, so there are no GITHUB_SUBMODULES any more.
+WRKSRC=		${WRKDIR}/${GITHUB_PROJECT}-${GITHUB_TAG}/src
+
+PYTHON_VERSIONS_INCOMPATIBLE+=	27
+
+USE_LANGUAGES=	c c++
+USE_TOOLS+=	pkg-config
+
+USE_CXX_FEATURES+=	c++20
+
+# src/unix/fcitx5 has only a BUILD.bazel; there is no GYP for it, so unlike
+# zakinko/mozc-server there is no gyp option to fall back to.  The .bazeliskrc
+# asks for Bazel 9, which zakinko/bazel is.
+TOOL_DEPENDS+=		bazel>=9.0:../../zakinko/bazel
+# bzlmod fetches dependencies while the build runs.
+ALLOW_NETWORK_ACCESS=	yes
+
+# zakinko/bazel builds only on NetBSD x86_64 and aarch64 (see the note on
+# ONLY_FOR_PLATFORM in its Makefile), and without Bazel this cannot be built
+# at all.  Say so here rather than stopping at the tool dependency.
+ONLY_FOR_PLATFORM=	NetBSD-*-x86_64 NetBSD-*-aarch64
+
+SUBST_CLASSES+=		prefix
+SUBST_STAGE.prefix=	pre-configure
+SUBST_MESSAGE.prefix=	Setting PREFIX
+SUBST_FILES.prefix+=	base/process.cc
+SUBST_FILES.prefix+=	base/system_util.cc
+SUBST_FILES.prefix+=	config.bzl
+SUBST_VARS.prefix+=	PREFIX
+SUBST_VARS.prefix+=	X11BASE
+
+.include "../../mk/bsd.prefs.mk"
+
+# The engine is the same source as zakinko/mozc-server, so the NetBSD support
+# its patches add is needed here too.  Those patches are recorded in
+# zakinko/mozc-server/distinfo and are applied from there rather than copied.
+# The ones for GYP files, the GYP scaffolding and third_party/ are skipped:
+# this tree has no GYP, and bzlmod supplies third_party.  Anything else that
+# does not apply stops the build.
+MOZC_SERVER_PATCHDIR=	${.CURDIR}/../../zakinko/mozc-server/patches
+
+post-patch:
+	${RUN} cd ${MOZC_SERVER_PATCHDIR};					\
+	for p in patch-*; do							\
+		case "$$p" in							\
+		*.gyp|*.gypi|patch-gyp_*|patch-third__party_*|patch-build__mozc.py|patch-build__tools_build__and__sign__pkg__mac.py) \
+			continue ;;						\
+		esac;								\
+		${ECHO} "Applying zakinko/mozc-server/patches/$$p";	\
+		${PATCH} -f -d ${WRKSRC} -p0 -E < "$$p";			\
+	done
+
+
+CHECK_PIE_SUPPORTED=	no
+pre-configure:
+	${RM} -r ${WRKDIR}/.cwrapper
+
+.include "../../lang/python/tool.mk"
+.include "../../mk/atomic64.mk"
+
+# Same as zakinko/mozc-server/Makefile.common: no Python interpreter that
+# rules_python ships is built for BSD, so register the runtime_env toolchain,
+# which takes python3 from PATH.
+BAZEL_ARGS+=		--extra_toolchains=@rules_python//python/runtime_env_toolchains:all

@@ -1,0 +1,9 @@
+$NetBSD$
+
+BLAKE2s (mozc-3.35.6354-5b4f639a35c17ca6c49ff9f0c0803bfc5bc944a3.tar.gz) = 13b5cbeb728b3bb4cc048ce5f70edfcab62c15ee6b0eecee06a22de7de5fbf59
+SHA512 (mozc-3.35.6354-5b4f639a35c17ca6c49ff9f0c0803bfc5bc944a3.tar.gz) = be1501143dde4d45390dd3fb6d53683dca335e5132cd106736039b350d92f947b6f10382c6162f93c87d0950f6c14c120dc8a62bd9bc3e2f2bde3e29b7f1c26d
+Size (mozc-3.35.6354-5b4f639a35c17ca6c49ff9f0c0803bfc5bc944a3.tar.gz) = 29269946 bytes
+SHA1 (patch-.._scripts_install__fcitx5__bazel) = 7957338cdad6ee559d80c5dfe6850532b7b61cd2
+SHA1 (patch-.._scripts_install__fcitx5__data) = ac0454233cbc7c8bfea2e10acde6a83a46b49dce
+SHA1 (patch-.._scripts_install__fcitx5__icons) = 6bc86c8728b3d6bf936d5c186f17cecc4e1cdfed
+SHA1 (patch-config.bzl) = 5b935f49338bb0f91bdabf53dcd81ff37eb9f0a3
