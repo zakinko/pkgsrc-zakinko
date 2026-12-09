@@ -1,0 +1,37 @@
+name: fcitx5-mozc
+
+# zakinko/bazel を組んで入れ、mozc-server・tool・renderer を bazel の option で
+# 組んで入れ、その上で fcitx5-mozc を組んで入れて外すまで見る。
+#
+# VM の起動と依存の導入で十分以上、bazel の bootstrap で一時間以上かかるので、
+# 手で押したときだけ走る。
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'NetBSD の版'
+        type: choice
+        options: ['11.0', '10.1']
+        default: '11.0'
+
+concurrency:
+  group: fcitx5-mozc-${{ github.ref }}-${{ inputs.release }}
+  cancel-in-progress: true
+
+jobs:
+  netbsd:
+    name: NetBSD ${{ inputs.release }} amd64
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: ディスクを空ける
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+      - uses: vmactions/netbsd-vm@v1
+        with:
+          release: ${{ inputs.release }}
+          mem: 12288
+          cpu: 4
+          copyback: false
+          run: sh .github/ci/verify-fcitx5-mozc.sh
