@@ -17,10 +17,6 @@ export PATH
 unset PKG_PATH
 
 set -e
-if [ "${MOZC_OPTIONS:-}" = bazel ]; then
-	KEEP_BAZEL=1 sh "$WS/.github/ci/verify-bazel.sh"
-fi
-
 STAGE=開始
 stage() { STAGE=$1; echo; echo "=== $STAGE ==="; }
 trap 'rc=$?; [ $rc -eq 0 ] || echo "=== ここで止まった: $STAGE (exit=$rc) ==="' EXIT
@@ -28,18 +24,29 @@ trap 'rc=$?; [ $rc -eq 0 ] || echo "=== ここで止まった: $STAGE (exit=$rc)
 uname -a
 df -h
 
-stage "pkgsrc のツリーを置く"
+# 依存は 11.0 の binary package で入れる。11.0 の repository は 2026Q3 の
+# 枝から作られていて、current の木はそれより新しい ibus、glib2、qt6-qtbase
+# などを要求し、source から組み始めて制限時間に収まらない。binary と同じ
+# 枝の木で測る。PKGSRC_TREE=current で current の木になる。
+TREE=${PKGSRC_TREE:-pkgsrc-2026Q3}
+stage "pkgsrc のツリーを置く ($TREE)"
 BIG=$(df -k | awk 'NR>1 && NF>=6 && $NF!="/dev" && $NF!="/tmp" && $(NF-2)+0>m {m=$(NF-2)+0; b=$NF} END {print b}')
 REAL=${BIG%/}/pkgsrc-ci
 mkdir -p "$REAL/obj"
 chmod 755 "$REAL"
 if [ ! -d /usr/pkgsrc/mk ]; then
-	ftp -o "$REAL/pkgsrc.tar.gz" http://cdn.netbsd.org/pub/pkgsrc/current/pkgsrc.tar.gz
+	ftp -o "$REAL/pkgsrc.tar.gz" "http://cdn.netbsd.org/pub/pkgsrc/$TREE/pkgsrc.tar.gz"
 	tar xzf "$REAL/pkgsrc.tar.gz" -C "$REAL"
 	rm -f "$REAL/pkgsrc.tar.gz"
 	[ -d /usr/pkgsrc ] || ln -s "$REAL/pkgsrc" /usr/pkgsrc
 fi
 echo "ツリーの鮮度: $(ls -t /usr/pkgsrc/doc/CHANGES-* | head -1 | xargs tail -1)"
+grep '\$NetBSD' /usr/pkgsrc/inputmethod/ibus/Makefile /usr/pkgsrc/x11/qt6-qtbase/Makefile
+
+# verify-bazel.sh は上で置いた木をそのまま使う。
+if [ "${MOZC_OPTIONS:-}" = bazel ]; then
+	KEEP_BAZEL=1 sh "$WS/.github/ci/verify-bazel.sh"
+fi
 mkdir -p /usr/pkgsrc/zakinko
 for p in mozc-server mozc-renderer mozc-tool ibus-mozc uim-mozc; do
 	rm -rf /usr/pkgsrc/zakinko/$p
@@ -166,10 +173,11 @@ if pkg_info -e uim-mozc > /dev/null; then
 	IM=$(find /usr/pkg/etc /usr/pkg/share/uim /usr/pkg/var /var -name installed-modules.scm 2>/dev/null)
 	echo "installed-modules.scm: $IM"
 	[ -n "$IM" ] && grep -n mozc $IM || FAIL="$FAIL uim-registered"
-	# require-module が libuim-mozc.so を読み込めば mozc-lib-init が定義される。
-	su - mozctest -c "uim-sh -e '(begin (require-module \"mozc\") (symbol-bound? (quote mozc-lib-init)))'" > "$REAL/uim-sh.out" 2>&1
+	# require-dynlib が plugin/libuim-mozc.so を読み込めば mozc-lib-init が
+	# 定義される。
+	su - mozctest -c "uim-sh -e '(list (require-dynlib \"mozc\") (symbol-bound? (quote mozc-lib-init)))'" > "$REAL/uim-sh.out" 2>&1
 	echo "uim-sh rc=$?"; cat "$REAL/uim-sh.out"
-	grep -q '^#t' "$REAL/uim-sh.out" || FAIL="$FAIL uim-load"
+	grep -q '^(#t #t)' "$REAL/uim-sh.out" || FAIL="$FAIL uim-load"
 	strings "$M" | grep -E '^/usr/(pkg|lib)/.*mozc' | sort -u
 fi
 
