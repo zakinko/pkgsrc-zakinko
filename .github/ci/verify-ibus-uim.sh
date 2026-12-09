@@ -54,12 +54,18 @@ MK
 
 stage "X11 のセットを入れる"
 # 公式の qt6 や ibus は X11 を引いて組まれていて、/usr/X11R7 が無いと入らない。
-if [ ! -e /usr/X11R7/lib/libX11.so ]; then
-	REL=$(uname -r | cut -d_ -f1)
-	ftp -o "$REAL/xbase.tar.xz" "http://cdn.netbsd.org/pub/NetBSD/NetBSD-$REL/$(uname -m)/binary/sets/xbase.tar.xz"
-	tar -xJpf "$REAL/xbase.tar.xz" -C /
-	rm -f "$REAL/xbase.tar.xz"
-fi
+# mozc-renderer と mozc-tool は x11-links を引き、こちらは X の header まで
+# 要る。header は xcomp に在る。
+REL=$(uname -r | cut -d_ -f1)
+for set in xbase xcomp; do
+	case $set in
+	xbase)	[ -e /usr/X11R7/lib/libX11.so ] && continue ;;
+	xcomp)	[ -e /usr/X11R7/include/X11/Xlib.h ] && continue ;;
+	esac
+	ftp -o "$REAL/$set.tar.xz" "http://cdn.netbsd.org/pub/NetBSD/NetBSD-$REL/$(uname -m)/binary/sets/$set.tar.xz"
+	tar -xJpf "$REAL/$set.tar.xz" -C /
+	rm -f "$REAL/$set.tar.xz"
+done
 
 stage "依存をバイナリで入れる"
 command -v pkgin > /dev/null 2>&1 || {
@@ -142,9 +148,14 @@ if pkg_info -e uim-mozc > /dev/null; then
 	# 未定義の symbol まで解決できるかは dlopen して見る。
 	"$PYBIN" -c "import ctypes, os, sys; ctypes.CDLL(sys.argv[1], os.RTLD_NOW); print('dlopen ok')" "$M" ||
 		FAIL="$FAIL uim-dlopen"
-	IM=$(find /usr/pkg -name installed-modules.scm | head -1)
+	# uim-module-manager が module の一覧に mozc を足したか。在処は uim の
+	# 組み方で変わるので探す。
+	IM=$(find /usr/pkg/etc /usr/pkg/share/uim /usr/pkg/var /var -name installed-modules.scm 2>/dev/null)
 	echo "installed-modules.scm: $IM"
-	grep -n mozc "$IM" || FAIL="$FAIL uim-registered"
+	[ -n "$IM" ] && grep -n mozc $IM || FAIL="$FAIL uim-registered"
+	su - mozctest -c "uim-sh -e '(require-module \"mozc\")'" > "$REAL/uim-sh.out" 2>&1
+	echo "uim-sh rc=$?"; cat "$REAL/uim-sh.out"
+	grep -q '^#t' "$REAL/uim-sh.out" || FAIL="$FAIL uim-load"
 	strings "$M" | grep -E '^/usr/(pkg|lib)/.*mozc' | sort -u
 fi
 
