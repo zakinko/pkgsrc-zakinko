@@ -14,11 +14,16 @@ export PATH
 unset PKG_PATH
 MODE=${MODE:?}
 r() { echo "RESULT $MODE $*"; }
+fail=0
 BIG=$(df -k | awk 'NR>1 && NF>=6 && $NF!="/dev" && $NF!="/tmp" && $(NF-2)+0>m {m=$(NF-2)+0; b=$NF} END {print b}')
 REAL=${BIG%/}/pkgsrc-ci
 mkdir -p "$REAL/obj"; chmod 755 "$REAL"
-ftp -o "$REAL/pkgsrc.tar.gz" http://cdn.netbsd.org/pub/pkgsrc/current/pkgsrc.tar.gz
+# cdn.netbsd.org の pkgsrc/current/pkgsrc.tar.gz は数日遅れる (2026-12-09 に 12-05 01:18 の物
+# だった)。送る diff は anoncvs の今日の木から作るので、遅れた木には当たらない。GitHub の
+# mirror は数時間遅れで追うので、その trunk を取る。
+ftp -o "$REAL/pkgsrc.tar.gz" https://codeload.github.com/NetBSD/pkgsrc/tar.gz/refs/heads/trunk
 tar xzf "$REAL/pkgsrc.tar.gz" -C "$REAL" && rm -f "$REAL/pkgsrc.tar.gz"
+mv "$REAL/pkgsrc-trunk" "$REAL/pkgsrc"
 ln -s "$REAL/pkgsrc" /usr/pkgsrc
 T=/usr/pkgsrc
 r "devel/bazel was: $(head -1 $T/devel/bazel/Makefile)"
@@ -26,7 +31,7 @@ r "mozc-server was: $(head -1 $T/inputmethod/mozc-server/Makefile.common)"
 mv $T/devel/bazel $T/devel/bazel6
 mkdir $T/devel/bazel && cp -R $T/devel/bazel6/. $T/devel/bazel/
 for d in bazel mozc; do
-	(cd $T && patch -f -E -s -p0 -i "$WS/.github/ci/tree-diffs/$d.diff" < /dev/null); r "patch $d rc=$?"
+	(cd $T && patch -f -E -s -p0 -i "$WS/.github/ci/tree-diffs/$d.diff" < /dev/null); rc=$?; r "patch $d rc=$rc"; [ $rc = 0 ] || exit 1
 done
 r "leftover .orig/.rej: $(find $T -name '*.orig' -o -name '*.rej' | wc -l)"
 find $T -name '*.orig' -delete
@@ -55,7 +60,7 @@ step() { # dir
 	cd $T/$1 || return 1
 	s=$(date +%s); make package-install > "$REAL/$(basename $1).log" 2>&1; rc=$?
 	r "$1 package-install rc=$rc $(( $(date +%s) - s ))s"
-	[ $rc = 0 ] || tail -30 "$REAL/$(basename $1).log" | sed "s/^/RESULT $MODE $1 tail: /"
+	[ $rc = 0 ] || { fail=1; tail -30 "$REAL/$(basename $1).log" | sed "s|^|RESULT $MODE $1 tail: |"; }
 	return $rc
 }
 if [ $MODE = bazel ]; then
@@ -79,3 +84,5 @@ if [ $MODE = gyp ]; then
 	pkgin -y install uim clang > /dev/null 2>&1
 	step inputmethod/uim-mozc
 fi
+r "overall fail=$fail"
+exit $fail
