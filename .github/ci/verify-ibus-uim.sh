@@ -173,9 +173,9 @@ if pkg_info -e uim-mozc > /dev/null; then
 	IM=$(find /usr/pkg/etc /usr/pkg/share/uim /usr/pkg/var /var -name installed-modules.scm 2>/dev/null)
 	echo "installed-modules.scm: $IM"
 	[ -n "$IM" ] && grep -n mozc $IM || FAIL="$FAIL uim-registered"
-	# require-dynlib が plugin/libuim-mozc.so を読み込めば mozc-lib-init が
+	# require-dynlib が plugin/libuim-mozc.so を読み込めば mozc-lib-alloc-context が
 	# 定義される。
-	su - mozctest -c "uim-sh -e '(list (require-dynlib \"mozc\") (symbol-bound? (quote mozc-lib-init)))'" > "$REAL/uim-sh.out" 2>&1
+	su - mozctest -c "uim-sh -e '(list (require-dynlib \"mozc\") (symbol-bound? (quote mozc-lib-alloc-context)))'" > "$REAL/uim-sh.out" 2>&1
 	echo "uim-sh rc=$?"; cat "$REAL/uim-sh.out"
 	grep -q '^(#t #t)' "$REAL/uim-sh.out" || FAIL="$FAIL uim-load"
 	strings "$M" | grep -E '^/usr/(pkg|lib)/.*mozc' | sort -u
