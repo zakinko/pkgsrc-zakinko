@@ -22,10 +22,11 @@ for p in mozc-server mozc-renderer mozc-tool fcitx5-mozc; do
 done
 cp "$WS/Makefile" /usr/pkgsrc/zakinko/Makefile
 echo "PKG_OPTIONS.mozc=	bazel" >> /etc/mk.conf
-# cdn のバイナリパッケージは木より古く、木が nb を上げた依存 (libxml2 の
-# nb1 など) は手元で組まれる。それを入れる pkg_add が、pkgin で入れた古い版と
-# ぶつかって止まる。-U で置き換えさせる。
-echo "NATIVE_PKG_ADD_CMD=	/usr/pkg/sbin/pkg_add -U" >> /etc/mk.conf
+# cdn のバイナリパッケージは木より古く、木が nb を上げた依存は
+# BUILDLINK_ABI_DEPENDS を満たさない。qt6-qtbase>=6.11.3nb1 を求めて qt6 と
+# icu までを手元で組み始め、4 時間で打ち切られた。測りたいのは mozc の方
+# なので、API の版だけを見させる。
+echo "USE_ABI_DEPENDS=	no" >> /etc/mk.conf
 
 stage "X11 の headers を入れる"
 # verify-bazel.sh が入れるのは xbase だけ。renderer と tool は x11-links を
@@ -44,7 +45,7 @@ cd /usr/pkgsrc/zakinko/mozc-server
 PY=$(make show-var VARNAME=PYPACKAGE)
 pkgin -y install "$PY" pkgconf unzip fcitx5 qt6-qtbase MesaLib xdg-utils \
 	hicolor-icon-theme gettext-tools pkglint \
-	glib2-tools vulkan-headers cmake gmake libtool-base m4 nghttp2 curl libxml2 || true
+	glib2-tools vulkan-headers || true
 pkg_info | egrep -i '^(python|fcitx5|qt6-qtbase|MesaLib|gettext-tools|pkglint)' || true
 
 stage "fcitx5-mozc の distinfo を取り直して突き合わせる"
