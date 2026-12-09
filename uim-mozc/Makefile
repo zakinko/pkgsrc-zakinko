@@ -13,10 +13,10 @@ GITHUB_SUBMODULES+=	e-kato macuim 7beac7ba000e0459a4dc933f3873b521664d2665 uim
 
 # AUR's mozc.patch brings the macuim sources up to the current mozc API
 # (candidate_window, SWITCH_COMPOSITION_MODE, absl logging).
-UIM_MOZC_AUR=		186d5689ae73e9239b4024c16adaea39af76d7ad
-UIM_MOZC_PATCH=		uim-mozc-mozc.patch-${UIM_MOZC_AUR}
-PATCHFILES+=		${UIM_MOZC_PATCH}
-SITES.${UIM_MOZC_PATCH}=	-https://aur.archlinux.org/cgit/aur.git/plain/mozc.patch?h=uim-mozc&id=${UIM_MOZC_AUR}
+UIM_MOZC_AUR=				186d5689ae73e9239b4024c16adaea39af76d7ad
+UIM_MOZC_PATCH=				uim-mozc-mozc.patch-${UIM_MOZC_AUR}
+PATCHFILES+=				${UIM_MOZC_PATCH}
+SITES.${UIM_MOZC_PATCH}=		-https://aur.archlinux.org/cgit/aur.git/plain/mozc.patch?h=uim-mozc&id=${UIM_MOZC_AUR}
 PATCH_DIST_STRIP.${UIM_MOZC_PATCH}=	-p1
 
 # --unix_frontend=uim has build_mozc.py generate unix/uim/uim.gyp.
