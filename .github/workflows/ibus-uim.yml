@@ -1,0 +1,58 @@
+name: ibus-uim
+
+# zakinko/ibus-mozc と uim-mozc を GYP と bazel で組み、入れて読み込めるかを
+# 見て外す。distinfo もここで取る。
+#
+# bazel の側は bazel 自体を組むところから始まり三時間前後かかるので、手で
+# 押したときだけ走る。
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'NetBSD の版'
+        type: choice
+        options: ['11.0', '10.1']
+        default: '11.0'
+      builder:
+        description: '組み方'
+        type: choice
+        options: ['both', 'gyp', 'bazel']
+        default: 'both'
+
+concurrency:
+  group: ibus-uim-${{ github.ref }}-${{ inputs.release }}-${{ inputs.builder }}
+  cancel-in-progress: true
+
+jobs:
+  netbsd:
+    name: NetBSD ${{ inputs.release }} amd64 ${{ matrix.builder }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        builder: [gyp, bazel]
+    steps:
+      - name: 選ばれていない組み方は飛ばす
+        id: pick
+        run: |
+          if [ "${{ inputs.builder }}" = both ] || [ "${{ inputs.builder }}" = "${{ matrix.builder }}" ]; then
+            echo run=1 >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.pick.outputs.run
+      - name: ディスクを空ける
+        if: steps.pick.outputs.run
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+      - uses: vmactions/netbsd-vm@v1
+        if: steps.pick.outputs.run
+        timeout-minutes: ${{ matrix.builder == 'bazel' && 350 || 180 }}
+        with:
+          release: ${{ inputs.release }}
+          mem: 12288
+          cpu: 4
+          copyback: false
+          envs: 'MOZC_OPTIONS'
+          run: sh .github/ci/verify-ibus-uim.sh
+        env:
+          MOZC_OPTIONS: ${{ matrix.builder == 'bazel' && 'bazel' || '' }}
