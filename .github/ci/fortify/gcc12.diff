@@ -1,0 +1,27 @@
+--- lang/gcc12/Makefile.common.orig
++++ lang/gcc12/Makefile.common
+@@ -52,6 +52,12 @@
+ 
+ .include "../../mk/bsd.prefs.mk"
+ 
++.if ${OPSYS} == "Linux"
++# glibc limitations, needs at least -O1.  Set before options.mk,
++# which includes compiler.mk and fixes the wrapper flags.
++FORTIFY_SUPPORTED=	no
++.endif
++
+ .include "options.mk"
+ 
+ .if ${MACHINE_PLATFORM:MDarwin-*-aarch64}
+@@ -136,11 +142,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O1
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ .if ${OS_VARIANT} == "SmartOS"
+ SUBST_CLASSES+=		ccs
+ SUBST_STAGE.ccs=	pre-configure

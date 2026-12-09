@@ -1,0 +1,164 @@
+--- lang/gcc9/Makefile.orig
++++ lang/gcc9/Makefile
+@@ -87,6 +87,12 @@
+ # GCC does not understand this option; remove it, or stage build will fail
+ BUILDLINK_TRANSFORM+=	rm:-stdlib=libc++
+ 
++.if ${OPSYS} == "Linux"
++# glibc limitations, needs at least -O.  Set before options.mk,
++# which includes compiler.mk and fixes the wrapper flags.
++FORTIFY_SUPPORTED=	no
++.endif
++
+ .include "options.mk"
+ 
+ .if ${MACHINE_PLATFORM:MNetBSD-*-*}
+@@ -177,11 +183,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ .if ${OS_VARIANT} == SmartOS
+ SUBST_CLASSES+=		ccs
+ SUBST_STAGE.ccs=	pre-configure
+--- lang/gcc10/Makefile.common.orig
++++ lang/gcc10/Makefile.common
+@@ -49,6 +49,14 @@
+ 
+ CHECK_PORTABILITY_SKIP+=	contrib/*
+ 
++.include "../../mk/bsd.prefs.mk"
++
++.if ${OPSYS} == "Linux"
++# glibc limitations, needs at least -O1.  Set before options.mk,
++# which includes compiler.mk and fixes the wrapper flags.
++FORTIFY_SUPPORTED=	no
++.endif
++
+ .include "options.mk"
+ 
+ ## For graphite support.
+@@ -124,11 +132,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O1
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ .if ${OS_VARIANT} == "SmartOS"
+ SUBST_CLASSES+=		ccs
+ SUBST_STAGE.ccs=	pre-configure
+--- lang/gcc13/Makefile.common.orig
++++ lang/gcc13/Makefile.common
+@@ -52,6 +52,12 @@
+ 
+ .include "../../mk/bsd.prefs.mk"
+ 
++.if ${OPSYS} == "Linux"
++# glibc limitations, needs at least -O1.  Set before options.mk,
++# which includes compiler.mk and fixes the wrapper flags.
++FORTIFY_SUPPORTED=	no
++.endif
++
+ .include "options.mk"
+ 
+ .if ${MACHINE_PLATFORM:MDarwin-*-aarch64}
+@@ -134,11 +140,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O1
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ .if ${OS_VARIANT} == "SmartOS"
+ SUBST_CLASSES+=		ccs
+ SUBST_STAGE.ccs=	pre-configure
+--- lang/gcc14/Makefile.common.orig
++++ lang/gcc14/Makefile.common
+@@ -52,6 +52,12 @@
+ 
+ .include "../../mk/bsd.prefs.mk"
+ 
++.if ${OPSYS} == "Linux"
++# glibc limitations, needs at least -O1.  Set before options.mk,
++# which includes compiler.mk and fixes the wrapper flags.
++FORTIFY_SUPPORTED=	no
++.endif
++
+ .include "options.mk"
+ 
+ .if ${OPSYS} == "Darwin"
+@@ -132,11 +138,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O1
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ .if ${OS_VARIANT} == "SmartOS"
+ SUBST_CLASSES+=		ccs
+ SUBST_STAGE.ccs=	pre-configure
+--- lang/gcc15/Makefile.common.orig
++++ lang/gcc15/Makefile.common
+@@ -51,6 +51,12 @@
+ 
+ .include "../../mk/bsd.prefs.mk"
+ 
++.if ${OPSYS} == "Linux"
++# glibc limitations, needs at least -O1.  Set before options.mk,
++# which includes compiler.mk and fixes the wrapper flags.
++FORTIFY_SUPPORTED=	no
++.endif
++
+ .include "options.mk"
+ 
+ .if ${OPSYS} == "Darwin"
+@@ -134,11 +140,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O1
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ .if ${OS_VARIANT} == "SmartOS"
+ SUBST_CLASSES+=		ccs
+ SUBST_STAGE.ccs=	pre-configure
+--- lang/gcc16/Makefile.common.orig
++++ lang/gcc16/Makefile.common
+@@ -52,6 +52,12 @@
+ 
+ .include "../../mk/bsd.prefs.mk"
+ 
++.if ${OPSYS} == "Linux"
++# glibc limitations, needs at least -O1.  Set before options.mk,
++# which includes compiler.mk and fixes the wrapper flags.
++FORTIFY_SUPPORTED=	no
++.endif
++
+ .include "options.mk"
+ 
+ .if ${OPSYS} == "Darwin"
+@@ -136,11 +142,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O1
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ # DO NOT REMOVE THIS SUBST.  If it fails, the corruption to
+ # patch-gcc_Makefile.in chronicled in PR pkg/58963 `gcc:
+ # LINK_LIBGCC_SPEC snafu' <https://gnats.NetBSD.org/58963> probably got

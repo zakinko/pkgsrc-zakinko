@@ -1,0 +1,34 @@
+name: fortify
+on:
+  workflow_dispatch:
+concurrency:
+  group: fortify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gcc:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { g: gcc15, what: install }
+          - { g: gcc16, what: install }
+          - { g: gcc9, what: build }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    container: almalinux:9
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh .github/ci/fortify/gcc.sh ${{ matrix.g }} ${{ matrix.what }} $GITHUB_WORKSPACE/log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "log-${{ matrix.g }}", path: log/, retention-days: 7 }
+  sweep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    container: almalinux:9
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh .github/ci/fortify/sweep.sh $GITHUB_WORKSPACE/log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: log-sweep, path: log/, retention-days: 7 }
