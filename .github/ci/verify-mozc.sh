@@ -48,6 +48,8 @@ MAKE_JOBS=	$(sysctl -n hw.ncpu)
 ALLOW_VULNERABLE_PACKAGES=	yes
 EMACS_TYPE=	$ETYPE
 MK
+# MOZC_OPTIONS=bazel なら GYP でなく bazel で組む (verify-mozc-bazel.sh)。
+[ -z "${MOZC_OPTIONS:-}" ] || echo "PKG_OPTIONS.mozc=	${MOZC_OPTIONS}" >> /etc/mk.conf
 
 stage "依存をバイナリで入れる"
 command -v pkgin > /dev/null 2>&1 || {

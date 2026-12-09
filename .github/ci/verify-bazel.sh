@@ -94,6 +94,9 @@ printf 'genrule(name="h", outs=["h.txt"], cmd="echo hello > $@")\n' > BUILD
 cat bazel-bin/h.txt
 /usr/pkg/bin/bazel shutdown
 
+# mozc を bazel で組む測定は、ここで入れた bazel をそのまま使う。
+if [ -n "${KEEP_BAZEL:-}" ]; then echo "=== bazel は入れたまま残す ==="; exit 0; fi
+
 stage "外す"
 pkg_delete bazel
 [ ! -e /usr/pkg/bin/bazel ]
