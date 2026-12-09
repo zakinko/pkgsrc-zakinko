@@ -27,6 +27,18 @@ echo "PKG_OPTIONS.mozc=	bazel" >> /etc/mk.conf
 # ぶつかって止まる。-U で置き換えさせる。
 echo "NATIVE_PKG_ADD_CMD=	/usr/pkg/sbin/pkg_add -U" >> /etc/mk.conf
 
+stage "X11 の headers を入れる"
+# verify-bazel.sh が入れるのは xbase だけ。renderer と tool は x11-links を
+# 求め、x11-links は /usr/X11R7 に headers (xcomp) が無いと組めない。
+if [ ! -e /usr/X11R7/include/X11/Xlib.h ]; then
+	REL=$(uname -r | cut -d_ -f1)
+	BIG=$(df -k | awk 'NR>1 && NF>=6 && $NF!="/dev" && $NF!="/tmp" && $(NF-2)+0>m {m=$(NF-2)+0; b=$NF} END {print b}')
+	ftp -o "${BIG%/}/xcomp.tar.xz" "http://cdn.netbsd.org/pub/NetBSD/NetBSD-$REL/$(uname -m)/binary/sets/xcomp.tar.xz"
+	tar -xJpf "${BIG%/}/xcomp.tar.xz" -C /
+	rm -f "${BIG%/}/xcomp.tar.xz"
+fi
+ls -l /usr/X11R7/include/X11/Xlib.h
+
 stage "依存をバイナリで入れる"
 cd /usr/pkgsrc/zakinko/mozc-server
 PY=$(make show-var VARNAME=PYPACKAGE)
