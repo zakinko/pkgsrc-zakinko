@@ -1,10 +1,14 @@
 $NetBSD$
 
-Let pkg_config_repository answer on NetBSD for ibus, and declare uim for
-the uim front end, as the Arch AUR uim-mozc bazel.patch does.  exec_os is
-matched against the host OS name; without "netbsd" in it the repository
-comes out empty there.  A repository is only evaluated when a target uses
-it, so the other packages are unaffected.
+Let pkg_config_repository answer on NetBSD for ibus and Qt, and declare
+uim for the uim front end, as the Arch AUR uim-mozc bazel.patch does.
+exec_os is matched against the host OS name; without "netbsd" in it the
+repository comes out empty there, and mozc-renderer stops at
+
+	no such target '@@+pkg_config_repository+qt_linux//:libexec/moc'
+
+A repository is only evaluated when a target uses it, so packages that
+use none of them are unaffected.
 
 --- MODULE.bazel.orig
 +++ MODULE.bazel
@@ -17,7 +21,7 @@ it, so the other packages are unaffected.
      packages = [
          "glib-2.0",
          "gobject-2.0",
-@@ -227,6 +227,13 @@
+@@ -227,10 +227,17 @@
      ],
  )
  
@@ -31,3 +35,8 @@ it, so the other packages are unaffected.
  # Qt for Linux
  pkg_config_repository(
      name = "qt_linux",
+-    exec_os = ["linux"],
++    exec_os = ["linux", "netbsd"],
+     packages = [
+         "Qt6Core",
+         "Qt6Gui",
