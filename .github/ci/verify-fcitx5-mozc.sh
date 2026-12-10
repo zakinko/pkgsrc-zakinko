@@ -43,6 +43,8 @@ ls -l /usr/X11R7/include/X11/Xlib.h
 stage "依存をバイナリで入れる"
 cd /usr/pkgsrc/zakinko/mozc-server
 PY=$(make show-var VARNAME=PYPACKAGE)
+PYP=$(make show-var VARNAME=PYPKGPREFIX)
+pkgin -y install "$PYP-gyp" "$PYP-six" ninja-build || true
 pkgin -y install "$PY" pkgconf unzip fcitx5 qt6-qtbase MesaLib xdg-utils \
 	hicolor-icon-theme gettext-tools pkglint \
 	glib2-tools vulkan-headers || true
@@ -66,12 +68,17 @@ fi
 stage "pkglint"
 pkglint -Wall || true
 
-for p in mozc-server mozc-renderer mozc-tool; do
-	stage "$p を bazel で組む"
+# renderer と tool の bazel の経路は、qt6 の moc を
+# @qt_linux//:libexec/moc に探して解析で止まる (pkgsrc の qt6 は
+# ${PREFIX}/qt6/libexec に置く)。fcitx5-mozc が要るのは入っていることだけで、
+# 組み方は問わないので、その二つは gyp で組む。
+for p in mozc-server:bazel mozc-renderer:gyp mozc-tool:gyp; do
+	b=${p#*:}; p=${p%:*}
+	stage "$p を $b で組む"
 	cd /usr/pkgsrc/zakinko/$p
-	echo "MOZC_BUILDER=$(make show-var VARNAME=MOZC_BUILDER)"
+	echo "MOZC_BUILDER=$(make PKG_OPTIONS.mozc=$b show-var VARNAME=MOZC_BUILDER)"
 	start=$(date +%s)
-	make package-install
+	make PKG_OPTIONS.mozc=$b package-install
 	echo "組むのに $(( $(date +%s) - start )) 秒"
 done
 
