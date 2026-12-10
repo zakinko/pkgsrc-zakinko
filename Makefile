@@ -78,6 +78,7 @@ SUBDIR+=	semi
 SUBDIR+=	speakersafetyd
 SUBDIR+=	stnsd
 SUBDIR+=	tamago
+SUBDIR+=	uim-mozc
 SUBDIR+=	undo-tree
 SUBDIR+=	vm
 SUBDIR+=	w3
