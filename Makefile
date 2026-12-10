@@ -41,6 +41,7 @@ SUBDIR+=	emacs28
 SUBDIR+=	emacs28-nox11
 SUBDIR+=	fail2ban
 SUBDIR+=	flim
+SUBDIR+=	ibus-mozc
 SUBDIR+=	iiimecf
 SUBDIR+=	jde
 SUBDIR+=	leim20

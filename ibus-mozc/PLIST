@@ -1,0 +1,4 @@
+@comment $NetBSD$
+libexec/ibus-engine-mozc
+share/ibus-mozc/product_icon.png
+share/ibus/component/mozc.xml
