@@ -1,0 +1,21 @@
+$NetBSD$
+
+Install under DESTDIR.  NetBSD install(1) takes -D as an option with an
+argument (the DESTDIR for the metalog), not as GNU's "create leading
+directories"; INSTALLATION_DIRS makes the directories instead.  The
+Makefile runs the data and icons scripts itself.
+
+--- ../scripts/install_fcitx5_bazel.orig
++++ ../scripts/install_fcitx5_bazel
+@@ -1,7 +1,7 @@
+ #!/bin/sh
+-PREFIX="${PREFIX:-/usr}"
++PREFIX="${DESTDIR}${PREFIX:-/usr}"
+ 
+-install -D -m 755 "bazel-bin/unix/fcitx5/fcitx5-mozc.so" "${PREFIX}/lib/fcitx5/fcitx5-mozc.so"
++install -m 755 "bazel-bin/unix/fcitx5/fcitx5-mozc.so" "${PREFIX}/lib/fcitx5/fcitx5-mozc.so"
+ 
+-PREFIX="${PREFIX}" ../scripts/install_fcitx5_data
+-PREFIX="${PREFIX}" ../scripts/install_fcitx5_icons
++#PREFIX="${PREFIX}" ../scripts/install_fcitx5_data
++#PREFIX="${PREFIX}" ../scripts/install_fcitx5_icons

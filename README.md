@@ -92,6 +92,7 @@ FreeBSD ports 版は [ports-zakinko](https://github.com/zakinko/ports-zakinko)
 | [emacs20/](emacs20/) | `editors/emacs20` | LP64 で Lisp_Object を切り詰めていた宣言もれ。日本語入力が使えない。積み残しの CVE 二本も当てる |
 | [emacs21/](emacs21/) / [emacs21-nox11/](emacs21-nox11/) | `editors/emacs21` | 本家に残っている CVE 二本 (etags と copy-file) を当てる |
 | [croc/](croc/) | `net/croc` | 11.5.3 へ上げ、GO_BUILD_PATTERN で NetBSD と DragonFly でも建つようにする |
+| [fcitx5-mozc/](fcitx5-mozc/) | `inputmethod/fcitx5-mozc` | 2.29 (Bazel 6) から 3.35.6354 (Bazel 9) へ。fcitx/mozc の 3.35.6354 を取り込んだ merge commit に固定。zakinko/bazel と zakinko/mozc-* に依存し、Bazel の無い platform では組めない |
 | [fail2ban/](fail2ban/) | `security/fail2ban` | 1.1.1 へ上げ、2to3 と python 固定を外す (pkgsrc PR #175) |
 | [flim/](flim/) | `devel/flim` | emacs20 と XEmacs で建つように。`?\s` を綴り直し、Emacs 22 より前では hmac-def.el を残す。XEmacs の build target を戻す |
 | [iiimecf/](iiimecf/) | `inputmethod/iiimecf` | LICENSE と category の順。shell を ${RUN} で書く |
