@@ -117,8 +117,24 @@ done
 cat /usr/pkg/share/fcitx5/addon/mozc.conf
 cat /usr/pkg/share/fcitx5/inputmethod/mozc.conf
 # mozc_server を探す場所が pkgsrc を指しているか (patch-config.bzl)。
-strings /usr/pkg/lib/fcitx5/fcitx5-mozc.so | grep -n '/usr/pkg/libexec\|/usr/lib/mozc' || true
-strings /usr/pkg/lib/fcitx5/fcitx5-mozc.so | grep -q '^/usr/pkg/libexec$'
+# "/usr/pkg/libexec" は 16 文字で、gcc は即値の書き込みに畳むので strings
+# には出ない (2026-12-10 の run)。組んだ木の config.bzl と、
+# system_util を compile した命令の -D を見る。
+W=$(cd /usr/pkgsrc/zakinko/fcitx5-mozc && make show-var VARNAME=WRKSRC)
+grep -n '^LINUX_MOZC_SERVER_DIR' "$W/config.bzl"
+grep -q '^LINUX_MOZC_SERVER_DIR = "/usr/pkg/libexec"$' "$W/config.bzl"
+cd "$W"
+/usr/pkg/bin/bazel --output_user_root="$W/../bazel" aquery \
+	--config oss_linux --config release_build \
+	--extra_toolchains=@rules_python//python/runtime_env_toolchains:all \
+	'mnemonic("CppCompile", //base:system_util)' 2>/dev/null |
+	grep -o 'MOZC_SERVER_DIR=[^ ]*' | tee "$W/../server_dir.txt"
+grep -q '/usr/pkg/libexec' "$W/../server_dir.txt"
+/usr/pkg/bin/bazel --output_user_root="$W/../bazel" shutdown || true
+cd /
+if strings /usr/pkg/lib/fcitx5/fcitx5-mozc.so | grep -q '/usr/lib/mozc'; then
+	echo "/usr/lib/mozc が残っている"; exit 1
+fi
 
 stage "外す"
 pkg_delete fcitx5-mozc
