@@ -13,6 +13,11 @@ Both match what the target of the same name in BUILD.bazel lists.
 client/user_dictionary/, and adds pos_id_map.cc and pos_pattern_matcher.cc,
 which user_pos uses.
 
+user_dictionary_storage.cc calls UserPos::ToPosType and
+UserPos::GetStringPosType, so user_dictionary links user_pos, as
+user_dictionary_storage does in BUILD.bazel.  Without it mozc_tool fails
+to link with undefined references to both.
+
 --- dictionary/dictionary_base.gyp.orig
 +++ dictionary/dictionary_base.gyp
 @@ -57,14 +57,51 @@
@@ -78,3 +83,11 @@ which user_pos uses.
          'user_dictionary_util.cc',
        ],
        'dependencies': [
+@@ -122,6 +159,7 @@
+         '<(mozc_oss_src_dir)/request/request.gyp:conversion_request',
+         'gen_pos_map#host',
+         'pos_matcher.gyp:pos_matcher',
++        'user_pos',
+       ],
+     },
+   ],

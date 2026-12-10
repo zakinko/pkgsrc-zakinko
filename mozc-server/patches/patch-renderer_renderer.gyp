@@ -5,17 +5,77 @@ The renderer on NetBSD gets X11 from under pkgsrc.
 It also wires protobuf_util into renderer_style_handler, which started
 including base/protobuf_util.h in 3.34.
 
+renderer_style_handler.cc includes renderer_style.inc and
+renderer_style_dark.inc, which BUILD.bazel generates from the textproto
+files with mozc_embed_file.  Generate them here with embed_file.py the
+same way; without them the build stops at
+
+	renderer/renderer_style_handler.cc:44:10: fatal error:
+	renderer/renderer_style.inc: No such file or directory
+
 --- renderer/renderer.gyp.orig
 +++ renderer/renderer.gyp
-@@ -173,6 +173,7 @@
+@@ -173,13 +173,59 @@
          'renderer_style_handler.cc',
        ],
        'dependencies': [
 +        '<(mozc_oss_src_dir)/base/base.gyp:protobuf_util',
          '<(mozc_oss_src_dir)/protocol/protocol.gyp:renderer_proto',
++        'gen_renderer_style_data',
        ],
        'variables': {
-@@ -215,6 +216,71 @@
+         'test_size': 'small',
+       },
+     },
+     {
++      # renderer_style.inc and renderer_style_dark.inc, as the two
++      # mozc_embed_file rules in BUILD.bazel make them.
++      'target_name': 'gen_renderer_style_data',
++      'type': 'none',
++      'actions': [
++        {
++          'action_name': 'gen_renderer_style',
++          'inputs': [
++            'renderer_style.textproto',
++            '<(mozc_oss_src_dir)/build_tools/embed_file.py',
++          ],
++          'outputs': [
++            '<(gen_out_dir)/renderer_style.inc',
++          ],
++          'action': [
++            '<(python)', '<(mozc_oss_src_dir)/build_tools/embed_file.py',
++            '--input=renderer_style.textproto',
++            '--name=kStyleTextProto',
++            '--as_string_view',
++            '--skip_until=# proto-file:',
++            '--output=<(gen_out_dir)/renderer_style.inc',
++          ],
++        },
++        {
++          'action_name': 'gen_renderer_style_dark',
++          'inputs': [
++            'renderer_style_dark.textproto',
++            '<(mozc_oss_src_dir)/build_tools/embed_file.py',
++          ],
++          'outputs': [
++            '<(gen_out_dir)/renderer_style_dark.inc',
++          ],
++          'action': [
++            '<(python)', '<(mozc_oss_src_dir)/build_tools/embed_file.py',
++            '--input=renderer_style_dark.textproto',
++            '--name=kStyleDarkTextProto',
++            '--as_string_view',
++            '--skip_until=# proto-file:',
++            '--output=<(gen_out_dir)/renderer_style_dark.inc',
++          ],
++        },
++      ],
++    },
++    {
+       'target_name': 'renderer_style_handler_test',
+       'type': 'executable',
+       'sources': [
+@@ -215,6 +261,71 @@
      },
    ],
    'conditions': [
