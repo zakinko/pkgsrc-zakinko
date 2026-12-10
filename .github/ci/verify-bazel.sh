@@ -68,6 +68,19 @@ PY=$(make show-var VARNAME=PYPACKAGE)
 echo "木の go は go$GOPKG、python は $PY"
 pkgin -y install openjdk21 "go$GOPKG" bash zip unzip pkgconf "$PY" || true
 pkg_info | egrep '^(openjdk|go[0-9]|bash|python)' || true
+# 木が go や openjdk21 を binary より新しくしていると、bazel の依存で
+# source から組み直したものが入っている古い版と衝突して pkg_add が落ちる。
+# 木の版に届かない binary は先に外し、木の版を組ませる。nb の違いだけなら
+# 外さない (openjdk21 を source から組むと X の header まで要り、何時間も
+# かかる)。nb の違いは呼ぶ側の USE_ABI_DEPENDS=no で受ける。
+for d in "go$GOPKG:lang/go$GOPKG" openjdk21:lang/openjdk21; do
+	n=${d%%:*}
+	v=$(cd "../../${d#*:}" && make show-var VARNAME=PKGVERSION_NOREV)
+	if pkg_info -e "$n" > /dev/null && ! pkg_info -e "$n>=$v" > /dev/null; then
+		echo "$(pkg_info -e "$n") は木の $n-$v より古いので外す"
+		pkg_delete -f "$n"
+	fi
+done
 
 stage "配布物を取って distinfo を作る"
 make makesum
