@@ -1,0 +1,20 @@
+$NetBSD$
+
+pkg_config_repository() leaves the repository empty unless the host
+is in exec_os, which defaults to Linux alone.  On NetBSD @fcitx5 then
+carries no headers and unix/fcitx5 stops at
+	fatal error: fcitx/inputcontext.h: No such file or directory
+
+--- MODULE.bazel.orig
++++ MODULE.bazel
+@@ -238,6 +238,10 @@
+ # Fcitx 5
+ pkg_config_repository(
+     name = "fcitx5",
++    exec_os = [
++        "linux",
++        "netbsd",
++    ],
+     packages = [
+         "Fcitx5Core",
+         "Fcitx5Module",
