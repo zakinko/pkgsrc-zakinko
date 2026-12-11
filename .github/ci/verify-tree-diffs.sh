@@ -51,9 +51,14 @@ for d in bazel mozc; do
 	(cd $T && patch -f -F0 -E -s -p0 -i "$WS/.github/ci/tree-diffs/$d.diff" < /dev/null)
 	echo "patch $d.diff rc=0"
 done
-echo "当たらなかった hunk: $(find $T -name '*.rej' | wc -l)"
-[ "$(find $T -name '*.rej' | wc -l)" -eq 0 ]
-find $T -name '*.orig' -exec rm {} +
+# $T は symlink なので、find には $T/ で渡す。$T のままだと find は辿らずに
+# 0 件と言い、patch の残した .orig が mozc-server/patches に残る。fcitx5-mozc
+# の post-patch はそこの patch-* を全部当てるので、.orig まで当てて落ちた。
+echo "当たらなかった hunk: $(find $T/ -name '*.rej' | wc -l)"
+[ "$(find $T/ -name '*.rej' | wc -l)" -eq 0 ]
+echo "patch の控え (.orig): $(find $T/ -name '*.orig' | wc -l)"
+find $T/ -name '*.orig' -exec rm {} +
+[ "$(find $T/ -name '*.orig' | wc -l)" -eq 0 ]
 head -1 $T/devel/bazel/Makefile $T/inputmethod/mozc-server/Makefile.common
 
 # 11.0 の binary package は木より古い。nb の違いで依存を source から組み
