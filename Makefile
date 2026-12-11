@@ -63,6 +63,7 @@ SUBDIR+=	NetworkManager
 SUBDIR+=	nss_stns
 SUBDIR+=	ntp4
 SUBDIR+=	nxml-mode
+SUBDIR+=	openafs
 SUBDIR+=	openjdk11
 SUBDIR+=	openjdk17
 SUBDIR+=	openjdk21
