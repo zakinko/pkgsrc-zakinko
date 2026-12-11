@@ -2,9 +2,10 @@ name: fortify
 on:
   workflow_dispatch:
     inputs:
-      set: { description: "mk or pkg", default: mk }
+      set: { description: "mk, pkg or both", default: mk }
+      what: { description: "install or vars", default: install }
 concurrency:
-  group: fortify-${{ github.ref }}-${{ inputs.set }}
+  group: fortify-${{ github.ref }}-${{ inputs.set }}-${{ inputs.what }}
   cancel-in-progress: true
 jobs:
   gcc:
@@ -12,19 +13,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { g: gcc9, what: install }
-          - { g: gcc10, what: install }
-          - { g: gcc12, what: install }
-          - { g: gcc13, what: install }
-          - { g: gcc14, what: install }
-          - { g: gcc15, what: install }
-          - { g: gcc16, what: install }
+          - { g: gcc9 }
+          - { g: gcc10 }
+          - { g: gcc12 }
+          - { g: gcc13 }
+          - { g: gcc14 }
+          - { g: gcc15 }
+          - { g: gcc16 }
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     container: almalinux:9
     steps:
       - uses: actions/checkout@v4
-      - run: sh .github/ci/fortify/gcc.sh ${{ matrix.g }} ${{ matrix.what }} $GITHUB_WORKSPACE/log ${{ inputs.set }}
+      - run: sh .github/ci/fortify/gcc.sh ${{ matrix.g }} ${{ inputs.what }} $GITHUB_WORKSPACE/log ${{ inputs.set }}
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "log-${{ matrix.g }}", path: log/, retention-days: 7 }
