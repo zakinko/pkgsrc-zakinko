@@ -37,4 +37,6 @@ P=$(bmake show-var VARNAME=GCC_PREFIX); [ -n "$P" ] || P=/usr/pkg/$G; echo "GCC_
 cd /var/tmp && printf '#include <limits.h>\n#include <stdio.h>\nint main(void){printf("c: %%ld\\n", LONG_MIN);return 0;}\n' > t.c && printf '#include <iostream>\n#include <vector>\nint main(){std::vector<int> v{6,7};std::cout<<"c++: "<<v[0]*v[1]<<std::endl;}\n' > t.cc
 $P/bin/gcc --version | head -1
 $P/bin/gcc -O2 -o tc t.c && ./tc; echo "C-RC=$?"
-$P/bin/g++ -std=c++20 -O2 -o tcc t.cc && ./tcc; echo "CXX-RC=$?"
+# gcc9 は -std=c++20 を知らず -std=c++2a と書く。
+STD=c++20; echo 'int main(){}' > e.cc; $P/bin/g++ -std=$STD -c -o e.o e.cc 2>/dev/null || STD=c++2a
+$P/bin/g++ -std=$STD -O2 -o tcc t.cc && ./tcc; echo "CXX-RC=$? std=$STD"
