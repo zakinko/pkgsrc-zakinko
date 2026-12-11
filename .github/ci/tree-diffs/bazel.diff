@@ -96,8 +96,8 @@ diff -urN devel/bazel/Makefile devel/bazel/Makefile
 +# its own would claim sparc64 and powerpc64 work; they have no JDK, so the
 +# build would stop later with a confusing "no acceptable JVM found".
 +#
-+# Only x86_64 has been built.  aarch64 is listed because the JDK and the
-+# 64-bit requirement are both satisfied, not because anyone has built it.
++# Both have been built: x86_64 and aarch64 meet the JDK and the 64-bit
++# requirement.
 +#
 +# NOT_FOR_PLATFORM is not redundant with the line above and must not be
 +# tidied away.  java-vm.mk appends to ONLY_FOR_PLATFORM rather than

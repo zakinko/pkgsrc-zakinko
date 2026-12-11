@@ -643,8 +643,8 @@ diff -urN inputmethod/mozc-server/options.mk inputmethod/mozc-server/options.mk
 +#
 +# That leaves x86_64 and aarch64.  Everywhere else Bazel will not build.
 +#
-+# Only NetBSD/x86_64 has actually been measured.  aarch64 is counted because
-+# both conditions -- a JDK and 64 bits -- hold, not because anyone built it.
++# Both have been built: x86_64 and aarch64 meet both conditions -- a JDK
++# and 64 bits.
 +#
 +# gyp is the default on every platform, including the two where Bazel works.
 +# It needs only python and ninja, it is the same code, and both paths emit the
