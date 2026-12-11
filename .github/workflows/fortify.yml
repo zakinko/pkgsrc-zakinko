@@ -4,6 +4,7 @@ on:
     inputs:
       set: { description: "mk, pkg or both", default: mk }
       what: { description: "install or vars", default: install }
+      only: { description: "one gcc, e.g. gcc9 (empty = all)", default: "" }
 concurrency:
   group: fortify-${{ github.ref }}-${{ inputs.set }}-${{ inputs.what }}
   cancel-in-progress: true
@@ -25,7 +26,8 @@ jobs:
     container: almalinux:9
     steps:
       - uses: actions/checkout@v4
-      - run: sh .github/ci/fortify/gcc.sh ${{ matrix.g }} ${{ inputs.what }} $GITHUB_WORKSPACE/log ${{ inputs.set }}
+      - if: inputs.only == '' || inputs.only == matrix.g
+        run: sh .github/ci/fortify/gcc.sh ${{ matrix.g }} ${{ inputs.what }} $GITHUB_WORKSPACE/log ${{ inputs.set }}
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "log-${{ matrix.g }}", path: log/, retention-days: 7 }

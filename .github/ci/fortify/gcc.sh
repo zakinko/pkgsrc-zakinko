@@ -31,7 +31,9 @@ if [ $rc != 0 ]; then
 	exit 1
 fi
 [ "$WHAT" = install ] || exit 0
-P=$(bmake show-var VARNAME=GCC_PREFIX); echo "GCC_PREFIX=$P"; /usr/pkg/sbin/pkg_info -e $G
+# gcc9 の Makefile は GCC_PREFIX を持たない。空のままだと /bin/gcc (system の gcc) を測る。
+P=$(bmake show-var VARNAME=GCC_PREFIX); [ -n "$P" ] || P=/usr/pkg/$G; echo "GCC_PREFIX=$P"
+[ -x $P/bin/gcc ] || { echo "!! $P/bin/gcc が無い"; exit 1; }; /usr/pkg/sbin/pkg_info -e $G
 cd /var/tmp && printf '#include <limits.h>\n#include <stdio.h>\nint main(void){printf("c: %%ld\\n", LONG_MIN);return 0;}\n' > t.c && printf '#include <iostream>\n#include <vector>\nint main(){std::vector<int> v{6,7};std::cout<<"c++: "<<v[0]*v[1]<<std::endl;}\n' > t.cc
 $P/bin/gcc --version | head -1
 $P/bin/gcc -O2 -o tc t.c && ./tc; echo "C-RC=$?"
