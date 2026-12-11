@@ -643,8 +643,8 @@ diff -urN inputmethod/mozc-server/options.mk inputmethod/mozc-server/options.mk
 +#
 +# That leaves x86_64 and aarch64.  Everywhere else Bazel will not build.
 +#
-+# Only NetBSD/x86_64 has actually been measured.  aarch64 is counted because
-+# both conditions -- a JDK and 64 bits -- hold, not because anyone built it.
++# Only NetBSD/x86_64 has actually been built.  aarch64 meets both conditions
++# -- a JDK and 64 bits -- but is left out until it has been built there.
 +#
 +# gyp is the default on every platform, including the two where Bazel works.
 +# It needs only python and ninja, it is the same code, and both paths emit the
@@ -674,9 +674,9 @@ diff -urN inputmethod/mozc-server/options.mk inputmethod/mozc-server/options.mk
 +# "bazel-9.3.3 is not available for this platform", which reads as a missing
 +# package rather than as a platform that has no bazel.
 +.if ${MOZC_BUILDER} == "bazel" && (${OPSYS} != "NetBSD" || \
-+    (${MACHINE_ARCH} != "x86_64" && ${MACHINE_ARCH} != "aarch64"))
++    ${MACHINE_ARCH} != "x86_64")
 +MOZC_BUILDER=	gyp
-+WARNINGS+=	"[options.mk] bazel builds only on NetBSD x86_64 and aarch64;"
++WARNINGS+=	"[options.mk] bazel builds only on NetBSD x86_64;"
 +WARNINGS+=	"[options.mk] building mozc with gyp instead."
 +.endif
 +
@@ -7239,10 +7239,10 @@ diff -urN inputmethod/fcitx5-mozc/Makefile.common inputmethod/fcitx5-mozc/Makefi
 +# bzlmod fetches dependencies while the build runs.
 +ALLOW_NETWORK_ACCESS=	yes
  
-+# devel/bazel builds only on NetBSD x86_64 and aarch64 (see the note on
++# devel/bazel builds only on NetBSD x86_64 (see the note on
 +# ONLY_FOR_PLATFORM in its Makefile), and without Bazel this cannot be built
 +# at all.  Say so here rather than stopping at the tool dependency.
-+ONLY_FOR_PLATFORM=	NetBSD-*-x86_64 NetBSD-*-aarch64
++ONLY_FOR_PLATFORM=	NetBSD-*-x86_64
 +
  SUBST_CLASSES+=		prefix
  SUBST_STAGE.prefix=	pre-configure

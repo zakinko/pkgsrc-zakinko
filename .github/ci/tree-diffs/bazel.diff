@@ -92,12 +92,12 @@ diff -urN devel/bazel/Makefile devel/bazel/Makefile
 +#
 +# So x86_64 and aarch64 are the only platforms where this can be built at
 +# all.  Both lines below are needed to say that, for different reasons.
-+# ONLY_FOR_PLATFORM names the two positively, because NOT_FOR_PLATFORM on
++# ONLY_FOR_PLATFORM names x86_64 positively, because NOT_FOR_PLATFORM on
 +# its own would claim sparc64 and powerpc64 work; they have no JDK, so the
 +# build would stop later with a confusing "no acceptable JVM found".
 +#
-+# Only x86_64 has been built.  aarch64 is listed because the JDK and the
-+# 64-bit requirement are both satisfied, not because anyone has built it.
++# Only x86_64 has been built.  aarch64 satisfies the JDK and the 64-bit
++# requirement too, but is left out until it has been built there.
 +#
 +# NOT_FOR_PLATFORM is not redundant with the line above and must not be
 +# tidied away.  java-vm.mk appends to ONLY_FOR_PLATFORM rather than
@@ -118,7 +118,7 @@ diff -urN devel/bazel/Makefile devel/bazel/Makefile
 +# singlejar before it stops.  lang/go/version.mk assigns NOT_FOR_PLATFORM
 +# with "=", so ours has to be appended after that include (below), not set
 +# here where it would be overwritten.
-+ONLY_FOR_PLATFORM=	NetBSD-*-x86_64 NetBSD-*-aarch64
++ONLY_FOR_PLATFORM=	NetBSD-*-x86_64
  
 +# What breaks on -current is not bazel but the abseil it fetches: the
 +# __NetBSD__ branch in absl/debugging/internal/elf_mem_image.cc dereferences
