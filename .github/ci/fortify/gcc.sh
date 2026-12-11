@@ -2,14 +2,16 @@
 # AlmaLinux 9 で lang/$1 を当て物の後で建てる。$2=install なら入れて、出来た gcc で
 PATH=/usr/pkg/bin:/usr/pkg/sbin:$PATH; export PATH
 # C と C++20 を compile して動かす。$2=build なら build まで。log は $3 に残す。
-G=$1 WHAT=$2 L=$3 D=$(cd $(dirname $0) && pwd)
+# $4=pkg なら mk/ に触らず、package 側の当て物 (pkgside.diff) だけを当てる。
+G=$1 WHAT=$2 L=$3 SET=${4:-mk} D=$(cd $(dirname $0) && pwd)
 mkdir -p $L
 dnf install -y -q gcc gcc-c++ make file perl patch tar gzip xz diffutils findutils which >/dev/null
 curl -sL https://codeload.github.com/NetBSD/pkgsrc/tar.gz/refs/heads/trunk | tar xzf - -C /usr && mv /usr/pkgsrc-trunk /usr/pkgsrc
 echo "tree: $(head -1 /usr/pkgsrc/mk/bsd.prefs.mk)"
 cd /usr/pkgsrc/bootstrap && ./bootstrap --prefix /usr/pkg --make-jobs 4 > $L/bs.log 2>&1 || { tail -30 $L/bs.log; exit 1; }
 echo 'MAKE_JOBS=4' >> /usr/pkg/etc/mk.conf
-cd /usr/pkgsrc && for d in prefs-lazy-hardening gcc12 gccN-fortify-order; do
+DIFFS="prefs-lazy-hardening gcc12 gccN-fortify-order"; [ "$SET" = pkg ] && DIFFS=pkgside
+cd /usr/pkgsrc && for d in $DIFFS; do
 	patch -f -F0 -p0 -i $D/$d.diff > /dev/null || { echo "!! $d が当たらない"; exit 1; }
 done
 cd /usr/pkgsrc/lang/$G

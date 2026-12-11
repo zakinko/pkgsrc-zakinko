@@ -1,0 +1,175 @@
+--- lang/gcc9/Makefile.orig
++++ lang/gcc9/Makefile
+@@ -48,6 +48,10 @@
+ 
+ CHECK_PORTABILITY_SKIP+=	contrib/* # not needed during the build
+ 
++# glibc limitations, needs at least -O.  Set before bsd.prefs.mk,
++# which decides FORTIFY when it is included.
++FORTIFY_SUPPORTED=	${"${OPSYS}" == "Linux":?no:yes}
++
+ .include "../../mk/bsd.prefs.mk"
+ 
+ # Even though the build and target host is x86_64-sun-solaris2.11,
+@@ -177,11 +181,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ .if ${OS_VARIANT} == SmartOS
+ SUBST_CLASSES+=		ccs
+ SUBST_STAGE.ccs=	pre-configure
+--- lang/gcc10/Makefile.common.orig
++++ lang/gcc10/Makefile.common
+@@ -49,6 +49,10 @@
+ 
+ CHECK_PORTABILITY_SKIP+=	contrib/*
+ 
++# glibc limitations, needs at least -O1.  Set before bsd.prefs.mk,
++# which decides FORTIFY when it is included.
++FORTIFY_SUPPORTED=	${"${OPSYS}" == "Linux":?no:yes}
++
+ .include "options.mk"
+ 
+ ## For graphite support.
+@@ -124,11 +128,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O1
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ .if ${OS_VARIANT} == "SmartOS"
+ SUBST_CLASSES+=		ccs
+ SUBST_STAGE.ccs=	pre-configure
+--- lang/gcc12/Makefile.common.orig
++++ lang/gcc12/Makefile.common
+@@ -50,6 +50,10 @@
+ CHECK_PORTABILITY_SKIP+=	contrib/*
+ CHECK_PORTABILITY_SKIP+=	gcc/configure.orig_dist
+ 
++# glibc limitations, needs at least -O1.  Set before bsd.prefs.mk,
++# which decides FORTIFY when it is included.
++FORTIFY_SUPPORTED=	${"${OPSYS}" == "Linux":?no:yes}
++
+ .include "../../mk/bsd.prefs.mk"
+ 
+ .include "options.mk"
+@@ -136,11 +140,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O1
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ .if ${OS_VARIANT} == "SmartOS"
+ SUBST_CLASSES+=		ccs
+ SUBST_STAGE.ccs=	pre-configure
+--- lang/gcc13/Makefile.common.orig
++++ lang/gcc13/Makefile.common
+@@ -50,6 +50,10 @@
+ CHECK_PORTABILITY_SKIP+=	contrib/*
+ CHECK_PORTABILITY_SKIP+=	gcc/configure.orig_dist
+ 
++# glibc limitations, needs at least -O1.  Set before bsd.prefs.mk,
++# which decides FORTIFY when it is included.
++FORTIFY_SUPPORTED=	${"${OPSYS}" == "Linux":?no:yes}
++
+ .include "../../mk/bsd.prefs.mk"
+ 
+ .include "options.mk"
+@@ -134,11 +138,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O1
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ .if ${OS_VARIANT} == "SmartOS"
+ SUBST_CLASSES+=		ccs
+ SUBST_STAGE.ccs=	pre-configure
+--- lang/gcc14/Makefile.common.orig
++++ lang/gcc14/Makefile.common
+@@ -50,6 +50,10 @@
+ CHECK_PORTABILITY_SKIP+=	contrib/*
+ CHECK_PORTABILITY_SKIP+=	gcc/configure.orig_dist
+ 
++# glibc limitations, needs at least -O1.  Set before bsd.prefs.mk,
++# which decides FORTIFY when it is included.
++FORTIFY_SUPPORTED=	${"${OPSYS}" == "Linux":?no:yes}
++
+ .include "../../mk/bsd.prefs.mk"
+ 
+ .include "options.mk"
+@@ -132,11 +136,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O1
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ .if ${OS_VARIANT} == "SmartOS"
+ SUBST_CLASSES+=		ccs
+ SUBST_STAGE.ccs=	pre-configure
+--- lang/gcc15/Makefile.common.orig
++++ lang/gcc15/Makefile.common
+@@ -49,6 +49,10 @@
+ CHECK_PORTABILITY_SKIP+=	contrib/*
+ CHECK_PORTABILITY_SKIP+=	gcc/configure.orig_dist
+ 
++# glibc limitations, needs at least -O1.  Set before bsd.prefs.mk,
++# which decides FORTIFY when it is included.
++FORTIFY_SUPPORTED=	${"${OPSYS}" == "Linux":?no:yes}
++
+ .include "../../mk/bsd.prefs.mk"
+ 
+ .include "options.mk"
+@@ -134,11 +138,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O1
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ .if ${OS_VARIANT} == "SmartOS"
+ SUBST_CLASSES+=		ccs
+ SUBST_STAGE.ccs=	pre-configure
+--- lang/gcc16/Makefile.common.orig
++++ lang/gcc16/Makefile.common
+@@ -50,6 +50,10 @@
+ CHECK_PORTABILITY_SKIP+=	contrib/*
+ CHECK_PORTABILITY_SKIP+=	gcc/configure.orig_dist
+ 
++# glibc limitations, needs at least -O1.  Set before bsd.prefs.mk,
++# which decides FORTIFY when it is included.
++FORTIFY_SUPPORTED=	${"${OPSYS}" == "Linux":?no:yes}
++
+ .include "../../mk/bsd.prefs.mk"
+ 
+ .include "options.mk"
+@@ -136,11 +140,6 @@
+ .  endif
+ .endif
+ 
+-.if ${OPSYS} == "Linux"
+-# glibc limitations, needs at least -O1
+-FORTIFY_SUPPORTED=	no
+-.endif
+-
+ # DO NOT REMOVE THIS SUBST.  If it fails, the corruption to
+ # patch-gcc_Makefile.in chronicled in PR pkg/58963 `gcc:
+ # LINK_LIBGCC_SPEC snafu' <https://gnats.NetBSD.org/58963> probably got
