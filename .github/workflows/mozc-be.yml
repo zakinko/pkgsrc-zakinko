@@ -24,6 +24,10 @@ on:
         description: '組み直さずに、この run の binary で打つだけにする (run id)'
         required: false
         default: ''
+      mozc_ref:
+        description: 'pkgsrc の当て物の代わりに zakinko/mozc のこの枝を組む (例: be-gyp-test)'
+        required: false
+        default: ''
       gdb:
         description: 'bin_run の binary を gdb の下で走らせ、abort した所の backtrace を取る'
         type: boolean
@@ -35,7 +39,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: mozc-be-${{ github.ref }}-${{ inputs.arch }}
+  group: mozc-be-${{ github.ref }}-${{ inputs.arch }}-${{ inputs.mozc_ref }}
   cancel-in-progress: true
 
 jobs:
@@ -47,7 +51,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: pkgsrc で patch の段まで
+        if: inputs.mozc_ref == ''
         run: sh .github/ci/mozc-be-prepare.sh
+      - name: zakinko/mozc の枝を包む
+        if: inputs.mozc_ref != ''
+        run: sh .github/ci/mozc-be-prepare-git.sh '${{ inputs.mozc_ref }}'
       - uses: actions/upload-artifact@v4
         with:
           name: mozc-src
