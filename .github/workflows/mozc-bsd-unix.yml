@@ -1,0 +1,77 @@
+# google/mozc に出す BSD の分岐 (zakinko/mozc の bsd-unix) を FreeBSD・
+# DragonFly・OpenBSD で組んで打つ。木は試験台の枝 (master + 3.33.6089 の
+# GYP の重ね + bsd-unix)。NetBSD は techne で測った。手で起こすときだけ走る。
+name: mozc-bsd-unix
+on:
+  workflow_dispatch:
+    inputs:
+      mozc_ref:
+        description: 'zakinko/mozc の枝'
+        required: false
+        default: 'bsd-unix-test'
+concurrency:
+  group: mozc-bsd-unix-${{ inputs.mozc_ref }}
+  cancel-in-progress: true
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh .github/ci/mozc-be-prepare-git.sh '${{ inputs.mozc_ref }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mozc-src
+          path: mozc-src.tar.gz
+          retention-days: 3
+
+  freebsd:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mozc-src
+      - uses: vmactions/freebsd-vm@v1
+        with:
+          release: '15.2'
+          mem: 8192
+          cpu: 4
+          copyback: false
+          run: sh .github/ci/mozc-bsd-build.sh "$PWD"
+
+  dragonfly:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mozc-src
+      - uses: vmactions/dragonflybsd-vm@v1
+        with:
+          release: '6.4.2'
+          mem: 8192
+          cpu: 4
+          copyback: false
+          run: sh .github/ci/mozc-bsd-build.sh "$PWD"
+
+  openbsd:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mozc-src
+      - uses: vmactions/openbsd-vm@v1
+        with:
+          release: '7.8'
+          mem: 8192
+          cpu: 4
+          copyback: false
+          run: sh .github/ci/mozc-bsd-build.sh "$PWD"
