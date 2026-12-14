@@ -22,6 +22,6 @@ for n in base probe; do
   for t in $T; do
     su -m t -c "cd $W/b-$n && ./uv_run_tests_a $t" > $W/t.log 2>&1; echo "RESULT $n $t rc=$?"; tail -5 $W/t.log
   done
-  su -m t -c "cd $W/b-$n && ktrace -i -f $W/kt-$n ./uv_run_tests_a spawn_exit_code" >/dev/null 2>&1
-  echo "KTRACE $n"; kdump -f $W/kt-$n | grep -E 'CALL +(fork|vfork|execve)|RET +(vfork|execve)|NAMI' | grep -v -E '\.so|libexec|/etc/' | head -30
+  su -m t -c "cd $W/b-$n && ktrace -i -f $W/b-$n/kt ./uv_run_tests_a spawn_exit_code" >/dev/null 2>&1
+  echo "KTRACE $n"; kdump -f $W/b-$n/kt | grep -E 'CALL +(fork|vfork|execve)|RET +(vfork|execve)|NAMI' | grep -v -E '\.so|libexec|/etc/' | head -60
 done
