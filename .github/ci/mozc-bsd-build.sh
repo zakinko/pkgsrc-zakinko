@@ -44,6 +44,19 @@ o = '#elif defined(__NetBSD__)\n'
 assert t.count(o) == 1, 'sysinfo.cc changed'
 t = t.replace(o, '#elif defined(__DragonFly__)\n\npid_t GetTID() { return static_cast<pid_t>(lwp_gettid()); }\n\n' + o, 1)
 open(f, 'w').write(t)
+# 同じく abseil。DragonFly は ELF だが Elf64_auxv_t が無く、vdso_support.cc
+# が compile できない。OpenBSD と同じく ELF の memory image を使わない。
+f = 'third_party/abseil-cpp/absl/debugging/internal/elf_mem_image.h'
+t = open(f).read()
+o = '#if defined(__ELF__) && !defined(__OpenBSD__)'
+assert t.count(o) == 1, 'elf_mem_image.h changed'
+open(f, 'w').write(t.replace(o, o + ' && !defined(__DragonFly__)', 1))
+# DragonFly の libc の header は __STRICT_ANSI__ (-std=c++20) で C99 の
+# wcstof などを隠し、gcc13 の libstdc++ が compile できない。GNU 方言で組む。
+f = 'gyp/common.gypi'
+t = open(f).read()
+assert t.count("'-std=c++20',") == 2, 'common.gypi changed'
+open(f, 'w').write(t.replace("'-std=c++20',", "'-std=gnu++20',"))
 PY
 fi
 printf '#!/bin/sh\nexec %s %s/src/third_party/gyp/gyp_main.py "$@"\n' "$PY" "$B" > "$B/gyp/gyp"
@@ -54,7 +67,7 @@ $PY build_mozc.py build -c Release --jobs=4 \
 	server/server.gyp:mozc_server unix/emacs/emacs.gyp:mozc_emacs_helper || {
 	# 一つ目で止まらず、落ちる所を全部並べる。
 	ninja -C out_unix/Release -k 0 -j 4 mozc_server mozc_emacs_helper 2>&1 |
-		grep -E 'error|FAILED' | head -100
+		grep -v -E '^\[[0-9]+/[0-9]+\]|^ +[0-9]* *\||note:' | head -200
 	exit 1
 }
 file "$OUT/mozc_server" "$OUT/mozc_emacs_helper"
