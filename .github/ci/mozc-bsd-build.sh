@@ -28,6 +28,13 @@ if [ "$(uname -s)" = DragonFly ]; then
 	export CC=gcc13 CXX=g++13 LDFLAGS=-Wl,-rpath=/usr/local/lib/gcc13
 fi
 $PY --version; ${CXX:-c++} --version | head -1
+if [ "$(uname -s)" = DragonFly ]; then
+	# wchar の宣言が隠れる理由を見る。
+	printf '#include <cwchar>\n' | $CXX -x c++ -std=gnu++20 -E -dM - |
+		grep -E '__ISO_C_VISIBLE|__POSIX_VISIBLE|__BSD_VISIBLE|__STRICT_ANSI__|__XSI_VISIBLE|_LIBCPP|__DragonFly__' || true
+	printf '#include <cwchar>\n' | $CXX -x c++ -std=gnu++20 -H -fsyntax-only - 2>&1 | grep -E 'wchar|cdefs' | head
+	grep -n -B3 -A3 'wcstof' /usr/include/wchar.h | head -20
+fi
 # /build は DragonFly では HAMMER の PFS の置き場なので使わない。
 B=/var/tmp/mozc-bsd
 rm -rf "$B"; mkdir -p "$B/gyp" && cd "$B"
@@ -66,7 +73,7 @@ $PY build_mozc.py gyp --noqt --gypdir="$B/gyp" --server_dir="$OUT"
 $PY build_mozc.py build -c Release --jobs=4 \
 	server/server.gyp:mozc_server unix/emacs/emacs.gyp:mozc_emacs_helper || {
 	# 一つ目で止まらず、落ちる所を全部並べる。
-	ninja -C out_unix/Release -k 0 -j 4 mozc_server mozc_emacs_helper 2>&1 |
+	PYTHONPATH=$B/src ninja -C out_unix/Release -k 0 -j 4 mozc_server mozc_emacs_helper 2>&1 |
 		grep -v -E '^\[[0-9]+/[0-9]+\]|^ +[0-9]* *\||note:' | head -200
 	exit 1
 }
