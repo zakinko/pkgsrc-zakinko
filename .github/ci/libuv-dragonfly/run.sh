@@ -16,11 +16,11 @@ for r in base:HEAD~1 probe:HEAD; do
 done
 cd $W
 id t >/dev/null 2>&1 || pw useradd t -m
-chmod 755 $W; chown -R t $W/b-base $W/b-probe
+chmod 755 /root $W; chown -R t $W/b-base $W/b-probe
 T="spawn_exit_code spawn_stdout spawn_and_kill spawn_stdout_and_stderr_to_file spawn_inherit_streams spawn_fails spawn_detached"
 for n in base probe; do
   for t in $T; do
-    su -m t -c "cd $W/b-$n && ./uv_run_tests_a $t" >/dev/null 2>&1; echo "RESULT $n $t rc=$?"
+    su -m t -c "cd $W/b-$n && ./uv_run_tests_a $t" > $W/t.log 2>&1; echo "RESULT $n $t rc=$?"; tail -5 $W/t.log
   done
   su -m t -c "cd $W/b-$n && ktrace -i -f $W/kt-$n ./uv_run_tests_a spawn_exit_code" >/dev/null 2>&1
   echo "KTRACE $n"; kdump -f $W/kt-$n | grep -E 'CALL +(fork|vfork|execve)|RET +(vfork|execve)|NAMI' | grep -v -E '\.so|libexec|/etc/' | head -30
