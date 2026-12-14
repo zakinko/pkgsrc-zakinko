@@ -28,13 +28,6 @@ if [ "$(uname -s)" = DragonFly ]; then
 	export CC=gcc13 CXX=g++13 LDFLAGS=-Wl,-rpath=/usr/local/lib/gcc13
 fi
 $PY --version; ${CXX:-c++} --version | head -1
-if [ "$(uname -s)" = DragonFly ]; then
-	# wchar の宣言が隠れる理由を見る。
-	printf '#include <cwchar>\n' | $CXX -x c++ -std=gnu++20 -E -dM - |
-		grep -E '__ISO_C_VISIBLE|__POSIX_VISIBLE|__BSD_VISIBLE|__STRICT_ANSI__|__XSI_VISIBLE|_LIBCPP|__DragonFly__' || true
-	printf '#include <cwchar>\n' | $CXX -x c++ -std=gnu++20 -H -fsyntax-only - 2>&1 | grep -E 'wchar|cdefs' | head
-	grep -n -B3 -A3 'wcstof' /usr/include/wchar.h | head -20
-fi
 # /build は DragonFly では HAMMER の PFS の置き場なので使わない。
 B=/var/tmp/mozc-bsd
 rm -rf "$B"; mkdir -p "$B/gyp" && cd "$B"
@@ -58,12 +51,14 @@ t = open(f).read()
 o = '#if defined(__ELF__) && !defined(__OpenBSD__)'
 assert t.count(o) == 1, 'elf_mem_image.h changed'
 open(f, 'w').write(t.replace(o, o + ' && !defined(__DragonFly__)', 1))
-# DragonFly の libc の header は __STRICT_ANSI__ (-std=c++20) で C99 の
-# wcstof などを隠し、gcc13 の libstdc++ が compile できない。GNU 方言で組む。
-f = 'gyp/common.gypi'
+# 同じく abseil。cctz の time_zone_format.cc は FreeBSD と OpenBSD 以外で
+# _XOPEN_SOURCE 500 を定義し、DragonFly ではそれで C99 の wcstof などが
+# 隠れて gcc13 の libstdc++ が compile できない。
+f = 'third_party/abseil-cpp/absl/time/internal/cctz/src/time_zone_format.cc'
 t = open(f).read()
-assert t.count("'-std=c++20',") == 2, 'common.gypi changed'
-open(f, 'w').write(t.replace("'-std=c++20',", "'-std=gnu++20',"))
+o = '!defined(__FreeBSD__) && !defined(__OpenBSD__)'
+assert t.count(o) == 1, 'time_zone_format.cc changed'
+open(f, 'w').write(t.replace(o, o + ' && \\\n    !defined(__DragonFly__)', 1))
 PY
 fi
 printf '#!/bin/sh\nexec %s %s/src/third_party/gyp/gyp_main.py "$@"\n' "$PY" "$B" > "$B/gyp/gyp"
