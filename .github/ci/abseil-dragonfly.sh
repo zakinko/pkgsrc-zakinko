@@ -15,7 +15,7 @@ B=/var/tmp/absl-build
 rm -rf "$B"
 cmake -S "$S" -B "$B" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
 	-DCMAKE_CXX_STANDARD=17 -DABSL_BUILD_TESTING=ON \
-	-DABSL_USE_GOOGLETEST_HEAD=ON > "$B.cmake.log" 2>&1 || { tail -50 "$B.cmake.log"; exit 1; }
+	-DABSL_LOCAL_GOOGLETEST_DIR="$S/gtest-src" > "$B.cmake.log" 2>&1 || { tail -50 "$B.cmake.log"; exit 1; }
 T=""
 for d in debugging base; do
 	T="$T $(awk '/absl_cc_test\(/{f=1} f&&/NAME/{getline; gsub(/ /,""); print "absl_" $0; f=0}' "$S/absl/$d/CMakeLists.txt")"

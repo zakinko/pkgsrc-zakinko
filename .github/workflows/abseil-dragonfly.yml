@@ -26,6 +26,9 @@ jobs:
           git -c user.name=ci -c user.email=ci@invalid pull -q --no-rebase --no-edit \
             https://github.com/abseil/abseil-cpp.git master
           git log -3 --oneline
+          # VM の中の cmake は CA が無く googletest を引けないので、外で引く。
+          git clone -q --depth 1 https://github.com/google/googletest.git ../gtest-src
+          mv ../gtest-src gtest-src
       - uses: vmactions/dragonflybsd-vm@v1
         with:
           release: '6.4.2'
