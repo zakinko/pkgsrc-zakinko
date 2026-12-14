@@ -33,12 +33,30 @@ B=/var/tmp/mozc-bsd
 rm -rf "$B"; mkdir -p "$B/gyp" && cd "$B"
 tar xzf "$WS/mozc-src.tar.gz"
 cd src
+if [ "$(uname -s)" = DragonFly ]; then
+	# 台だけの細工。abseil の GetTID() は DragonFly の枝を持たず、既定の
+	# pthread_self() の static_cast で compile できない (abseil master も同じ)。
+	# mozc の当て物ではない。
+	$PY - <<'PY'
+f = 'third_party/abseil-cpp/absl/base/internal/sysinfo.cc'
+t = open(f).read()
+o = '#elif defined(__NetBSD__)\n'
+assert t.count(o) == 1, 'sysinfo.cc changed'
+t = t.replace(o, '#elif defined(__DragonFly__)\n\npid_t GetTID() { return static_cast<pid_t>(lwp_gettid()); }\n\n' + o, 1)
+open(f, 'w').write(t)
+PY
+fi
 printf '#!/bin/sh\nexec %s %s/src/third_party/gyp/gyp_main.py "$@"\n' "$PY" "$B" > "$B/gyp/gyp"
 chmod +x "$B/gyp/gyp"
 OUT=$B/src/out_unix/Release
 $PY build_mozc.py gyp --noqt --gypdir="$B/gyp" --server_dir="$OUT"
 $PY build_mozc.py build -c Release --jobs=4 \
-	server/server.gyp:mozc_server unix/emacs/emacs.gyp:mozc_emacs_helper
+	server/server.gyp:mozc_server unix/emacs/emacs.gyp:mozc_emacs_helper || {
+	# 一つ目で止まらず、落ちる所を全部並べる。
+	ninja -C out_unix/Release -k 0 -j 4 mozc_server mozc_emacs_helper 2>&1 |
+		grep -E 'error|FAILED' | head -100
+	exit 1
+}
 file "$OUT/mozc_server" "$OUT/mozc_emacs_helper"
 chmod -R a+rX "$B"
 # mozc は root を拒む (base/run_level.cc)。
