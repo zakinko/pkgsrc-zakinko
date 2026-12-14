@@ -1,0 +1,22 @@
+# libuv#5500: DragonFly の posix_spawn を実行時に見分ける probe を、
+# 直っていない libc (6.4.2) で測る。libuv は zakinko/libuv の
+# dragonfly-probe を中で取ってくる。手で起こすときだけ走る。
+name: libuv-dragonfly-probe
+on:
+  workflow_dispatch:
+concurrency:
+  group: libuv-dragonfly-probe
+  cancel-in-progress: true
+jobs:
+  dragonfly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vmactions/dragonflybsd-vm@v1
+        with:
+          release: '6.4.2'
+          envs: 'SRC'
+          run: sh .github/ci/libuv-dragonfly/run.sh /root/lp
+        env:
+          SRC: ${{ github.workspace }}/.github/ci/libuv-dragonfly
