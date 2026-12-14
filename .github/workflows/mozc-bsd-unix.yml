@@ -1,8 +1,8 @@
 # google/mozc に出す BSD の分岐 (zakinko/mozc の bsd-unix) を FreeBSD・
 # DragonFly・OpenBSD で組んで打つ。木は試験台の枝 (master + 3.33.6089 の
 # GYP の重ね + bsd-unix)。NetBSD は techne で測った。手で起こすときだけ走る。
-# 2026-12-14 の一回目は FreeBSD 9 分、OpenBSD 11 分。上限はその倍強。
-# DragonFly は gcc13 で組むので長めに取る。
+# 2026-12-14 の実測は FreeBSD 7〜9 分、OpenBSD 7〜11 分。上限はその倍強。
+# 三本とも揃えた 2026-12-14 の run は DragonFly 12 分 (gcc13) が最長。
 name: mozc-bsd-unix
 on:
   workflow_dispatch:
@@ -54,7 +54,7 @@ jobs:
     needs: prepare
     if: inputs.os == 'all' || inputs.os == 'dragonfly'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
