@@ -59,6 +59,13 @@ t = open(f).read()
 o = '!defined(__FreeBSD__) && !defined(__OpenBSD__)'
 assert t.count(o) == 1, 'time_zone_format.cc changed'
 open(f, 'w').write(t.replace(o, o + ' && \\\n    !defined(__DragonFly__)', 1))
+# 同じく abseil。config.h が DragonFly を mmap の在る system に数えず、
+# LowLevelAlloc と CreateThreadIdentity が無いまま protoc の link で落ちる。
+f = 'third_party/abseil-cpp/absl/base/config.h'
+t = open(f).read()
+o = '#elif defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__) || \\\n    defined(_AIX) || defined(__ros__) || defined(__asmjs__) ||'
+assert t.count(o) == 1, 'config.h changed'
+open(f, 'w').write(t.replace(o, '#elif defined(__DragonFly__) || \\\n    ' + o[len('#elif '):], 1))
 PY
 fi
 printf '#!/bin/sh\nexec %s %s/src/third_party/gyp/gyp_main.py "$@"\n' "$PY" "$B" > "$B/gyp/gyp"
