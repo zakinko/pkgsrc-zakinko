@@ -28,17 +28,19 @@ if [ "$(uname -s)" = DragonFly ]; then
 	export CC=gcc13 CXX=g++13 LDFLAGS=-Wl,-rpath=/usr/local/lib/gcc13
 fi
 $PY --version; ${CXX:-c++} --version | head -1
-rm -rf /build; mkdir -p /build/gyp && cd /build
+# /build は DragonFly では HAMMER の PFS の置き場なので使わない。
+B=/var/tmp/mozc-bsd
+rm -rf "$B"; mkdir -p "$B/gyp" && cd "$B"
 tar xzf "$WS/mozc-src.tar.gz"
 cd src
-printf '#!/bin/sh\nexec %s /build/src/third_party/gyp/gyp_main.py "$@"\n' "$PY" > /build/gyp/gyp
-chmod +x /build/gyp/gyp
-OUT=/build/src/out_unix/Release
-$PY build_mozc.py gyp --noqt --gypdir=/build/gyp --server_dir="$OUT"
+printf '#!/bin/sh\nexec %s %s/src/third_party/gyp/gyp_main.py "$@"\n' "$PY" "$B" > "$B/gyp/gyp"
+chmod +x "$B/gyp/gyp"
+OUT=$B/src/out_unix/Release
+$PY build_mozc.py gyp --noqt --gypdir="$B/gyp" --server_dir="$OUT"
 $PY build_mozc.py build -c Release --jobs=4 \
 	server/server.gyp:mozc_server unix/emacs/emacs.gyp:mozc_emacs_helper
 file "$OUT/mozc_server" "$OUT/mozc_emacs_helper"
-chmod -R a+rX /build
+chmod -R a+rX "$B"
 # mozc は root を拒む (base/run_level.cc)。
 if ! id mozctest > /dev/null 2>&1; then
 	case $(uname -s) in
@@ -47,9 +49,9 @@ if ! id mozctest > /dev/null 2>&1; then
 	esac
 fi
 su -l mozctest -c 'mkdir -p ~/.config/mozc'
-printf '(1 CreateSession)\n(2 SendKey 1 110)\n(3 SendKey 1 105)\n(4 SendKey 1 104)\n(5 SendKey 1 111)\n(6 SendKey 1 110)\n(7 SendKey 1 103)\n(8 SendKey 1 111)\n(9 SendKey 1 32)\n' > /build/keys
-chmod 644 /build/keys
-su -l mozctest -c "$OUT/mozc_emacs_helper < /build/keys" > /build/conv.out 2>&1 || true
-echo "=== helper"; cat /build/conv.out
-grep -q '日本語' /build/conv.out || exit 1
+printf '(1 CreateSession)\n(2 SendKey 1 110)\n(3 SendKey 1 105)\n(4 SendKey 1 104)\n(5 SendKey 1 111)\n(6 SendKey 1 110)\n(7 SendKey 1 103)\n(8 SendKey 1 111)\n(9 SendKey 1 32)\n' > $B/keys
+chmod 644 $B/keys
+su -l mozctest -c "$OUT/mozc_emacs_helper < $B/keys" > $B/conv.out 2>&1 || true
+echo "=== helper"; cat $B/conv.out
+grep -q '日本語' $B/conv.out || exit 1
 echo "=== 「日本語」が出た ==="

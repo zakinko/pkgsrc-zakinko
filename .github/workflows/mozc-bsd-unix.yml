@@ -1,6 +1,8 @@
 # google/mozc に出す BSD の分岐 (zakinko/mozc の bsd-unix) を FreeBSD・
 # DragonFly・OpenBSD で組んで打つ。木は試験台の枝 (master + 3.33.6089 の
 # GYP の重ね + bsd-unix)。NetBSD は techne で測った。手で起こすときだけ走る。
+# 2026-12-14 の一回目は FreeBSD 9 分、OpenBSD 11 分。上限はその倍強。
+# DragonFly は gcc13 で組むので長めに取る。
 name: mozc-bsd-unix
 on:
   workflow_dispatch:
@@ -9,6 +11,11 @@ on:
         description: 'zakinko/mozc の枝'
         required: false
         default: 'bsd-unix-test'
+      os:
+        description: '組む OS'
+        type: choice
+        options: ['all', 'freebsd', 'dragonfly', 'openbsd']
+        default: 'all'
 concurrency:
   group: mozc-bsd-unix-${{ inputs.mozc_ref }}
   cancel-in-progress: true
@@ -27,8 +34,9 @@ jobs:
 
   freebsd:
     needs: prepare
+    if: inputs.os == 'all' || inputs.os == 'freebsd'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -44,8 +52,9 @@ jobs:
 
   dragonfly:
     needs: prepare
+    if: inputs.os == 'all' || inputs.os == 'dragonfly'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -61,8 +70,9 @@ jobs:
 
   openbsd:
     needs: prepare
+    if: inputs.os == 'all' || inputs.os == 'openbsd'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
